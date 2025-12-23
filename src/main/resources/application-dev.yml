@@ -1,0 +1,54 @@
+spring:
+  datasource:
+    username: postgres
+    password: admin1234
+    url: jdbc:postgresql://localhost:5432/smartbanking
+  jpa:
+    hibernate:
+      ddl-auto: update
+#    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 1000MB
+      max-request-size: 1000MB
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: "225devtest@gmail.com"
+    password: "g w v t e b v f r g q g e t w o"
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  application:
+    name: smart-banking
+# Configuring openai (Google AI)
+  
+  web:
+    error:
+      whitelabel:
+        enabled: false
+      path: /user/error
+
+
+server:
+   port: 2026
+error:
+   forward-headers-strategy:
+    FRAMEWORK
+
+project:
+  image: images/
+
+base:
+  url: "http://localhost:2026"
+  
+file:
+   upload-dir: '${user.home}/digitalpartner-uploads'

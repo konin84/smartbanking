@@ -1,0 +1,53 @@
+spring:
+  datasource:
+    username: postgres
+    password: postgres
+    url: jdbc:postgresql://localhost:5432/cabinetdentaireivoire
+  jpa:
+    hibernate:
+      ddl-auto: update
+#    show-sql: true
+    properties:
+      hibernate:
+        format_sql: true
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 1000MB
+      max-request-size: 1000MB
+#  mvc:
+#    throw-exception-if-no-handler-found: true
+#    async:
+#      request-timeout: 3600000
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: "dentaireivoirecabinet@gmail.com"
+    password: "x s x d a u d e l m l x m t w o"
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+project:
+  image: images/
+
+server:
+   port: 2025
+
+photo:
+ directory:/root/hospital/uploads/
+
+base:
+  url: "http://95.217.183.200:2025"
+  
+cdi:
+  app:
+    jwtSecret= ======================BezKoder=Spring===========================
+    jwtExpirationMs=86400000
+
+
+
+
