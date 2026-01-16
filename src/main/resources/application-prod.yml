@@ -49,5 +49,9 @@ cdi:
     jwtExpirationMs=86400000
 
 
+fraud:
+   transfer:
+     large-amount-threshold: 500000
+     max-transfers-per-day: 5
 
 
