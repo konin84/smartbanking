@@ -1,48 +1,19 @@
 package com.digitalpartner.bankingapp.repositories;
 
-import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
-import org.springframework.data.repository.query.Param;
+import org.springframework.stereotype.Repository;
 
+import com.digitalpartner.bankingapp.entities.Account;
 import com.digitalpartner.bankingapp.entities.Transactions;
 // UUID is replace by string
-public interface TransactionsRepository extends JpaRepository<Transactions, String> {
-	
-	List<Transactions> findByAccountNumberAndCreatedAtBetween(
-	        String accountNumber,
-	        LocalDate start,
-	        LocalDate end
-	);
+@Repository
+public interface TransactionsRepository extends JpaRepository<Transactions, Long> {
 
-    List<Transactions> findByAccountNumberAndCreatedAtBefore(String accountNumber, LocalDate start);
-    
-    long countByAccountNumberAndCreatedAtAfter(String accountNumber, LocalDate date);
+    // Get all transactions for a specific account
+    List<Transactions> findByAccount(Account account);
 
-    @Query("""
-    SELECT COALESCE(SUM(t.amount), 0)
-    FROM Transactions t
-    WHERE t.accountNumber = :accountNumber
-    AND t.createdAt = CURRENT_DATE
-    """)
-    BigDecimal sumDailyAmount(String accountNumber);
-
-    
-    
-    @Query("""
-    	    SELECT COUNT(t)
-    	    FROM Transactions t
-    	    WHERE t.accountNumber = :accountNumber
-    	      AND t.transactionType = 'DEBIT'
-    	      AND DATE(t.createdAt) = :date
-    	""")
-    	int countTransfersForAccountOnDate(
-    	        @Param("accountNumber") String accountNumber,
-    	        @Param("date") LocalDate date
-    	);
-
-    
-}
+    // Optional: find by reference number
+    Transactions findByReference(String reference);
+}	

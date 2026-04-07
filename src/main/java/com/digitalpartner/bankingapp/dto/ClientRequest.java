@@ -1,29 +1,25 @@
 package com.digitalpartner.bankingapp.dto;
 
-import com.digitalpartner.bankingapp.entities.EGender;
-import com.digitalpartner.bankingapp.entities.EStatus;
-
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Data
 @AllArgsConstructor
 @NoArgsConstructor
 @Builder
 
+@Data
 public class ClientRequest {
-	
-	String firstName;
-	String lastName;
-	String otherName;
-	EGender gender;
-	String address;
-	String stateOfOrogin;
-//	String accountNumber;  # The account number is auto-generated
-	String email;
-	String phoneNumber;
-	String alternativePhoneNumber;
-	EStatus status;
+    private String firstName;
+    private String lastName;
+    private String otherName;
+    private String gender; // "M" or "F"
+
+    private String email;
+    private String phoneNumber;
+    private String alternativePhoneNumber;
+
+    private String address;
+    private String stateOfOrigin;
 }

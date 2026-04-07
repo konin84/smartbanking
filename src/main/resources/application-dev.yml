@@ -3,7 +3,10 @@ spring:
     username: postgres
     password: admin1234
     url: jdbc:postgresql://localhost:5432/smartbanking
+    driver-class-name: org.postgresql.Driver
+
   jpa:
+#    database-platform: org.hibernate.dialect.PostgreSQLDialect
     hibernate:
       ddl-auto: update
 #    show-sql: true
@@ -39,7 +42,7 @@ spring:
 
 
 server:
-   port: 2026
+   port: 2027
 error:
    forward-headers-strategy:
     FRAMEWORK
@@ -58,4 +61,7 @@ fraud:
    transfer:
      large-amount-threshold: 500000
      max-transfers-per-day: 5
-
+logging:
+   level:
+     org.hibernate.SQL: DEBUG
+     org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator: DEBUG

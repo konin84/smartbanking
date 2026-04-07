@@ -1,9 +1,10 @@
 package com.digitalpartner.bankingapp.entities;
 
 public enum EStatus {
-	ACTIVE,
-	PENDING,
-	SUSPENDED, 
-	BLOCKED, 
-	FRAUD
+	 ACTIVE,
+	 INACTIVE,
+	 SUSPENDED,
+	 CLOSED, 
+	 SUCCESS
 }
+

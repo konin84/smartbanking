@@ -1,11 +1,14 @@
 package com.digitalpartner.bankingapp.entities;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
+import com.digitalpartner.bankingapp.auth.entity.BankUser;
+
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -13,6 +16,9 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
@@ -24,41 +30,73 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 import lombok.experimental.FieldDefaults;
 
-@FieldDefaults(level=AccessLevel.PRIVATE)
-@NoArgsConstructor
-@AllArgsConstructor
+@FieldDefaults(level = AccessLevel.PRIVATE)
 @Getter
 @Setter
 @Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Entity
-@Table(name="clients")
+@Table(name = "clients")
 public class Client {
-	@Id 
-	@GeneratedValue(strategy = GenerationType.IDENTITY)
-	Long id;
-	@NotNull
-	String firstName;
-	@NotNull
-	String lastName;
-	String otherName;
-	@Enumerated(EnumType.STRING) // ✅ REQUIRED
-	@Column(name="gender")
-	EGender gender;
-	String address;
-	String stateOfOrogin;
-	String accountNumber;  
-	BigDecimal accountBalance;
-	@Email
-	String email;
-	String phoneNumber;
-	String alternativePhoneNumber;
-	@Enumerated(EnumType.STRING) // ✅ REQUIRED
-    @Column(nullable = false)
-	EStatus status;
-	@CreationTimestamp
-	LocalDateTime createdAt;
-	@UpdateTimestamp
-	LocalDateTime modifiedAt;
-	
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    Long id;
+
+    @NotNull
+    String firstName;
+
+    @NotNull
+    String lastName;
+
+    String otherName;
+
+    @Enumerated(EnumType.STRING)
+    EGender gender;
+
+    String address;
+
+    String stateOfOrigin;
+
+    @Email
+    String email;
+
+    String phoneNumber;
+
+    String alternativePhoneNumber;
+
+    // KYC
+    @Enumerated(EnumType.STRING)
+    EKycStatus kycStatus;
+
+    String kycVerifiedBy;
+
+    LocalDateTime kycVerifiedDate;
+
+    @Enumerated(EnumType.STRING)
+    EStatus status;
+
+    // Relationship
+    @OneToMany(mappedBy = "client", cascade = CascadeType.ALL)
+    List<Account> accounts;
+
+    @CreationTimestamp
+    LocalDateTime createdAt;
+
+    @UpdateTimestamp
+    LocalDateTime modifiedAt;
+    
+    @Column(name = "signature_url")
+    String signatureUrl;
+
+    @Column(name = "signature_uploaded_at")
+    LocalDateTime signatureUploadedAt;
+    // -------------------------------
+    // Track who created this account
+    // -------------------------------
+    @ManyToOne
+    @JoinColumn(name = "created_by")
+    private BankUser createdBy;
 
 }

@@ -12,7 +12,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @Builder
 public class TransferRequest {
-	String sourceAccountNumber;
-	String destinationAccountNumber;
-	BigDecimal amountToBeTransfered;
+	private String fromAccount;   // Source account
+    private String toAccount;     // Destination account
+    private BigDecimal amount;    // Amount to transfer
+    private String narration;   
 }

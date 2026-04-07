@@ -1,242 +1,327 @@
 package com.digitalpartner.bankingapp.services.Impl;
 
 import java.math.BigDecimal;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
-import com.digitalpartner.bankingapp.dto.AccountInfo;
+import com.digitalpartner.bankingapp.auth.entity.BankUser;
+import com.digitalpartner.bankingapp.auth.services.AuthenticationService;
 import com.digitalpartner.bankingapp.dto.BankResponse;
 import com.digitalpartner.bankingapp.dto.ClientRequest;
-import com.digitalpartner.bankingapp.dto.CreditDebitRequest;
-import com.digitalpartner.bankingapp.dto.EnquiryRequest;
-import com.digitalpartner.bankingapp.dto.FraudResultResponse;
-import com.digitalpartner.bankingapp.dto.TransactionsRequest;
-import com.digitalpartner.bankingapp.dto.TransferRequest;
-import com.digitalpartner.bankingapp.emailmanagement.dto.EmailDetails;
-import com.digitalpartner.bankingapp.emailmanagement.service.EmailService;
+import com.digitalpartner.bankingapp.dto.ClientResponse;
+import com.digitalpartner.bankingapp.entities.Account;
 import com.digitalpartner.bankingapp.entities.Client;
+import com.digitalpartner.bankingapp.entities.EAccountType;
+import com.digitalpartner.bankingapp.entities.EGender;
+import com.digitalpartner.bankingapp.entities.EKycStatus;
 import com.digitalpartner.bankingapp.entities.EStatus;
-import com.digitalpartner.bankingapp.entities.FraudDecision;
+import com.digitalpartner.bankingapp.repositories.AccountRepository;
 import com.digitalpartner.bankingapp.repositories.ClientRepository;
-import com.digitalpartner.bankingapp.services.AccountFraudService;
 import com.digitalpartner.bankingapp.services.ClientService;
-import com.digitalpartner.bankingapp.services.TransactionsService;
-import com.digitalpartner.bankingapp.services.TransferFraudService;
-import com.digitalpartner.bankingapp.utils.AccountNumberGenerator;
-import com.digitalpartner.bankingapp.utils.AccountUtils;
+
+import lombok.RequiredArgsConstructor;
 
 @Service
+@RequiredArgsConstructor
+@Transactional
 public class ClientServiceImpl implements ClientService {
-	
-	@Autowired ClientRepository clientRepository;	
-	@Autowired EmailService emailService;
-	@Autowired TransactionsService transactionsService;
-	@Autowired AccountFraudService accountFraudService;
-	@Autowired TransferFraudService transferFraudService;
 
-	
- // ------------------- ACCOUNT CREATION -------------------
+    private final ClientRepository clientRepository;
+    private final AccountRepository accountRepository;
+    
+    @Autowired AuthenticationService authenticationService;
+    
+
+
+
     @Override
-    public BankResponse createAccount(ClientRequest clientRequest) {
-        if (clientRepository.existsByEmail(clientRequest.getEmail())) {
-            return BankResponse.builder()
-                    .responseCode(AccountUtils.CLIENT_EXISTS_CODE)
-                    .responseMessage(AccountUtils.CLIENT_EXISTS_MESSAGE)
-                    .accountInfo(null)
+    public List<ClientResponse> getAllClients() {
+        return clientRepository.findAll().stream().map(client -> {
+            Account account = client.getAccounts() != null && !client.getAccounts().isEmpty()
+                    ? client.getAccounts().get(0) : null;
+
+            return ClientResponse.builder()
+                    .id(client.getId())
+                    .firstName(client.getFirstName())
+                    .lastName(client.getLastName())
+                    .otherName(client.getOtherName())
+                    .gender(client.getGender() != null ? client.getGender().name() : null)
+                    .email(client.getEmail())
+                    .phoneNumber(client.getPhoneNumber())
+                    .accountNumber(account != null ? account.getAccountNumber() : null)
+                    .accountBalance(account != null ? account.getBalance() : null)
+                    .status(client.getStatus().name())
+                    .kycStatus(client.getKycStatus().name())
                     .build();
-        }
+        }).collect(Collectors.toList());
+    }
 
-        Client newClient = Client.builder()
-                .firstName(clientRequest.getFirstName())
-                .lastName(clientRequest.getLastName())
-                .otherName(clientRequest.getOtherName())
-                .email(clientRequest.getEmail())
-                .phoneNumber(clientRequest.getPhoneNumber())
-                .alternativePhoneNumber(clientRequest.getAlternativePhoneNumber())
-                .gender(clientRequest.getGender())
-                .stateOfOrogin(clientRequest.getStateOfOrogin())
-                .address(clientRequest.getAddress())
-                .accountNumber(AccountNumberGenerator.generate16Digits())
-                .accountBalance(BigDecimal.ZERO)
-                .status(clientRequest.getStatus())
-                .build();
+    @Override
+    public ClientResponse getClientById(Long id) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
 
-        Client savedClient = clientRepository.save(newClient);
+        Account account = client.getAccounts() != null && !client.getAccounts().isEmpty()
+                ? client.getAccounts().get(0) : null;
 
-        // Send email alert
-        EmailDetails emailDetails = EmailDetails.builder()
-                .recipient(savedClient.getEmail())
-                .subject("Account creation")
-                .messageBody("Congratulations " + getAccountName(savedClient) +
-                        "! Your account has been created successfully.\n" +
-                        "Account Number: " + savedClient.getAccountNumber())
-                .build();
-        emailService.sendEmailAlert(emailDetails);
-
-        return BankResponse.builder()
-                .responseCode(AccountUtils.CLIENT_CREATION_SUCCESS_CODE)
-                .responseMessage(AccountUtils.CLIENT_CREATION_SUCCESS_MESSAGE)
-                .accountInfo(AccountInfo.builder()
-                        .accountNumber(savedClient.getAccountNumber())
-                        .accountName(getAccountName(savedClient))
-                        .accountBalance(savedClient.getAccountBalance())
-                        .build())
+        return ClientResponse.builder()
+                .id(client.getId())
+                .firstName(client.getFirstName())
+                .lastName(client.getLastName())
+                .otherName(client.getOtherName())
+                .gender(client.getGender() != null ? client.getGender().name() : null)
+                .email(client.getEmail())
+                .phoneNumber(client.getPhoneNumber())
+                .accountNumber(account != null ? account.getAccountNumber() : null)
+                .accountBalance(account != null ? account.getBalance() : null)
+                .status(client.getStatus().name())
+                .kycStatus(client.getKycStatus().name())
                 .build();
     }
 
-    // ------------------- BALANCE ENQUIRY -------------------
+
     @Override
-    public BankResponse balanceEnquiry(EnquiryRequest enquiryRequest) {
-        return clientRepository.findByAccountNumber(enquiryRequest.getAccountNumber())
-                .map(client -> BankResponse.builder()
-                        .responseCode(AccountUtils.BANK_ACCOUNT_EXISTS_CODE)
-                        .responseMessage(AccountUtils.BANK_ACCOUNT_EXISTS_MESSAGE)
-                        .accountInfo(AccountInfo.builder()
-                                .accountNumber(client.getAccountNumber())
-                                .accountName(getAccountName(client))
-                                .accountBalance(client.getAccountBalance())
-                                .build())
-                        .build())
-                .orElseGet(() -> BankResponse.builder()
-                        .responseCode(AccountUtils.BANK_ACCOUNT_DOES_NOT_EXISTS_CODE)
-                        .responseMessage(AccountUtils.BANK_ACCOUNT_DOES_NOT_EXISTS_MESSAGE)
-                        .accountInfo(null)
-                        .build());
+    public void deleteClient(Long id) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
+        clientRepository.delete(client);
     }
 
-    // ------------------- DEBIT / CREDIT -------------------
-    @Override
-    public BankResponse debitAccount(CreditDebitRequest debitRequest) {
-        return processTransaction(debitRequest.getAccountNumber(), debitRequest.getAmount(), TransactionType.DEBIT);
+    // -------------------------------
+    // Utility: Generate a random account number
+    // -------------------------------
+    private String generateAccountNumber() {
+        // Example: 10-digit number
+        return String.valueOf(1000000000L + (long)(Math.random() * 899999999L));
     }
 
+    
     @Override
-    public BankResponse creditAccount(CreditDebitRequest creditRequest) {
-        return processTransaction(creditRequest.getAccountNumber(), creditRequest.getAmount(), TransactionType.CREDIT);
-    }
+    public BankResponse uploadSignature(Long clientId, MultipartFile file) {
 
-    // ------------------- TRANSFER -------------------
-    @Override
-    public BankResponse transfer(TransferRequest transferRequest) {
-        String sourceAcc = transferRequest.getSourceAccountNumber();
-        String destAcc = transferRequest.getDestinationAccountNumber();
-        BigDecimal amount = transferRequest.getAmountToBeTransfered();
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
 
-        // 1️⃣ Transfer-level fraud check
-        FraudResultResponse transferFraud = transferFraudService.analyzeTransfer(sourceAcc, destAcc, amount);
-        if (!transferFraud.getDecision().equals(FraudDecision.VALID.name())) {
-            if (transferFraud.getDecision().equals(FraudDecision.FRAUD.name())) {
-                accountFraudService.logFraudAttempt(sourceAcc, String.join(", ", transferFraud.getReasons()));
-            } else {
-                accountFraudService.logSuspiciousAttempt(sourceAcc, String.join(", ", transferFraud.getReasons()));
+        String fileName = "signature_" + clientId + "_" + System.currentTimeMillis() + ".png";
+
+        try {
+
+            Path uploadPath = Paths.get("uploads");
+
+            if (!Files.exists(uploadPath)) {
+                Files.createDirectories(uploadPath);
             }
+
+            Path filePath = uploadPath.resolve(fileName);
+
+            Files.write(filePath, file.getBytes());
+
+            client.setSignatureUrl(fileName);
+            client.setSignatureUploadedAt(LocalDateTime.now());
+
+            clientRepository.save(client);
+
             return BankResponse.builder()
-                    .responseCode("TRANSFER_BLOCKED")
-                    .responseMessage("Transfer blocked: " + String.join(", ", transferFraud.getReasons()))
-                    .accountInfo(null)
+                    .responseCode("00")
+                    .responseMessage("Signature uploaded successfully")
+                    .build();
+
+        } catch (Exception e) {
+            return BankResponse.builder()
+                    .responseCode("99")
+                    .responseMessage("Failed to upload signature")
                     .build();
         }
+    }
+    
+    
 
-        // 2️⃣ Optimistic locking retry
-        int retry = 3;
-        while (retry > 0) {
+    @Override
+    public String getSignature(Long clientId) {
+
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
+
+        return client.getSignatureUrl();
+    }
+
+    @Override
+    public BankResponse updateSignature(Long clientId, MultipartFile file) {
+
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
+
+        // delete old signature if exists
+        if (client.getSignatureUrl() != null) {
             try {
-                BankResponse debitResponse = processTransaction(sourceAcc, amount, TransactionType.DEBIT);
-                if (!debitResponse.getResponseCode().equals(AccountUtils.ACCOUNT_DEBITED_SUCCESS_CODE)) {
-                    return debitResponse;
-                }
-                return processTransaction(destAcc, amount, TransactionType.CREDIT);
-            } catch (ObjectOptimisticLockingFailureException ex) {
-                retry--;
-                if (retry == 0) throw ex;
+                Path oldFile = Paths.get("uploads").resolve(client.getSignatureUrl());
+                Files.deleteIfExists(oldFile);
+            } catch (Exception e) {
+                e.printStackTrace();
             }
         }
 
-        return BankResponse.builder()
-                .responseCode("TRANSFER_FAILED")
-                .responseMessage("Transfer failed after multiple attempts")
-                .accountInfo(null)
-                .build();
+        // upload new signature
+        return uploadSignature(clientId, file);
     }
+    
 
-    // ------------------- NAME ENQUIRY -------------------
     @Override
-    public String nameEnquiry(EnquiryRequest enquiryRequest) {
-        return clientRepository.findByAccountNumber(enquiryRequest.getAccountNumber())
-                .map(client -> {
-                    if (client.getStatus() == EStatus.BLOCKED || client.getStatus() == EStatus.FRAUD) {
-                        accountFraudService.logFraudAttempt(client.getAccountNumber(), "Name enquiry on blocked/fraud account");
-                        return AccountUtils.ACCOUNT_RESTRICTED_MESSAGE;
-                    }
-                    accountFraudService.logLegitimateEnquiry(client.getAccountNumber());
-                    return getAccountName(client);
-                })
-                .orElseGet(() -> {
-                    accountFraudService.logSuspiciousAttempt(enquiryRequest.getAccountNumber(), "Name enquiry on non-existing account");
-                    return AccountUtils.BANK_ACCOUNT_DOES_NOT_EXISTS_MESSAGE;
-                });
+    public BankResponse deleteSignature(Long clientId) {
+
+        Client client = clientRepository.findById(clientId)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
+
+        try {
+
+            if (client.getSignatureUrl() != null) {
+                Path filePath = Paths.get("uploads").resolve(client.getSignatureUrl());
+                Files.deleteIfExists(filePath);
+            }
+
+            client.setSignatureUrl(null);
+            client.setSignatureUploadedAt(null);
+
+            clientRepository.save(client);
+
+            return BankResponse.builder()
+                    .responseCode("00")
+                    .responseMessage("Signature deleted successfully")
+                    .build();
+
+        } catch (Exception e) {
+            return BankResponse.builder()
+                    .responseCode("99")
+                    .responseMessage("Failed to delete signature")
+                    .build();
+        }
     }
 
-    // ------------------- HELPER -------------------
-    private BankResponse processTransaction(String accountNumber, BigDecimal amount, TransactionType type) {
-        Client client = clientRepository.findByAccountNumber(accountNumber)
-                .orElseThrow(() -> {
-                    if (type == TransactionType.DEBIT) {
-                        accountFraudService.logSuspiciousAttempt(accountNumber, "Attempt to debit non-existent account");
-                    }
-                    return new RuntimeException("Account not found");
-                });
-
-        FraudResultResponse fraudCheck = accountFraudService.analyzeAccount(accountNumber);
-        if (!fraudCheck.getDecision().equals(FraudDecision.VALID.name())) {
-            if (fraudCheck.getDecision().equals(FraudDecision.FRAUD.name())) {
-                accountFraudService.logFraudAttempt(accountNumber, String.join(", ", fraudCheck.getReasons()));
-            } else {
-                accountFraudService.logSuspiciousAttempt(accountNumber, String.join(", ", fraudCheck.getReasons()));
+    @Override
+    public ClientResponse createClient(ClientRequest request, MultipartFile signature) {
+        // -------------------------------
+        // 1. Save Client
+        // -------------------------------
+        Client client = new Client();
+        client.setFirstName(request.getFirstName());
+        client.setLastName(request.getLastName());
+        client.setOtherName(request.getOtherName());
+        if (request.getGender() != null) {
+            try {
+                client.setGender(EGender.valueOf(request.getGender().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException("Invalid gender value: " + request.getGender());
             }
-            return BankResponse.builder()
-                    .responseCode("ACCOUNT_SUSPICIOUS")
-                    .responseMessage("Transaction blocked: " + String.join(", ", fraudCheck.getReasons()))
-                    .accountInfo(null)
-                    .build();
+        }
+        client.setEmail(request.getEmail());
+        client.setPhoneNumber(request.getPhoneNumber());
+        client.setAlternativePhoneNumber(request.getAlternativePhoneNumber());
+        client.setAddress(request.getAddress());
+        client.setStateOfOrigin(request.getStateOfOrigin());
+        client.setStatus(EStatus.ACTIVE);
+        BankUser currentUser = authenticationService.getCurrentUser();
+        client.setCreatedBy(currentUser);
+        client.setKycStatus(EKycStatus.PENDING);
+
+        Client savedClient = clientRepository.save(client);
+
+        // -------------------------------
+        // 2. Upload signature if provided
+        // -------------------------------
+        if (signature != null && !signature.isEmpty()) {
+            uploadSignature(savedClient.getId(), signature);
         }
 
-        if (type == TransactionType.DEBIT && client.getAccountBalance().compareTo(amount) < 0) {
-            return BankResponse.builder()
-                    .responseCode(AccountUtils.INSUFFICIENT_BALANCE_CODE)
-                    .responseMessage(AccountUtils.INSUFFICIENT_BALANCE_MESSAGE)
-                    .accountInfo(null)
-                    .build();
-        }
-        
-        if (type == TransactionType.DEBIT) client.setAccountBalance(client.getAccountBalance().subtract(amount));
-        else client.setAccountBalance(client.getAccountBalance().add(amount));
+        // -------------------------------
+        // 3. Create Account for Client
+        // -------------------------------
+        Account account = new Account();
+        account.setClient(savedClient);
+        account.setAccountNumber(generateAccountNumber());
+        account.setBalance(BigDecimal.ZERO);
+        account.setAccountType(EAccountType.SAVINGS);
+        account.setStatus(EStatus.ACTIVE);
+        Account savedAccount = accountRepository.save(account);
 
-        clientRepository.save(client);
-
-        transactionsService.saveTransaction(TransactionsRequest.builder()
-                .accountNumber(accountNumber)
-                .amount(amount)
-                .transactionType(type.name())
-                .build());
-
-        return BankResponse.builder()
-                .responseCode(type == TransactionType.DEBIT ? AccountUtils.ACCOUNT_DEBITED_SUCCESS_CODE : AccountUtils.ACCOUNT_CREDITED_SUCCESS_CODE)
-                .responseMessage(type == TransactionType.DEBIT ? AccountUtils.ACCOUNT_DEBITED_SUCCESS_MESSAGE : AccountUtils.ACCOUNT_CREDITED_SUCCESS_MESSAGE)
-                .accountInfo(AccountInfo.builder()
-                        .accountNumber(accountNumber)
-                        .accountName(getAccountName(client))
-                        .accountBalance(client.getAccountBalance())
-                        .build())
+        // -------------------------------
+        // 4. Build ClientResponse
+        // -------------------------------
+        return ClientResponse.builder()
+                .id(savedClient.getId())
+                .firstName(savedClient.getFirstName())
+                .lastName(savedClient.getLastName())
+                .otherName(savedClient.getOtherName())
+                .gender(savedClient.getGender() != null ? savedClient.getGender().name() : null)
+                .email(savedClient.getEmail())
+                .phoneNumber(savedClient.getPhoneNumber())
+                .accountNumber(savedAccount.getAccountNumber())
+                .accountBalance(savedAccount.getBalance())
+                .status(savedClient.getStatus().name())
+                .kycStatus(savedClient.getKycStatus().name())
+                .signatureUrl(savedClient.getSignatureUrl())
+                .signatureUploadedAt(savedClient.getSignatureUploadedAt())
                 .build();
     }
 
-    private String getAccountName(Client client) {
-        return client.getFirstName() + " " + client.getLastName() + " " + client.getOtherName();
-    }
+    @Override
+    public ClientResponse updateClient(Long id, ClientRequest request, MultipartFile signature) {
+        Client client = clientRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Client not found"));
 
-    private enum TransactionType { DEBIT, CREDIT }
-	
+        client.setFirstName(request.getFirstName());
+        client.setLastName(request.getLastName());
+        client.setOtherName(request.getOtherName());
+        if (request.getGender() != null) {
+            try {
+                client.setGender(EGender.valueOf(request.getGender().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new RuntimeException("Invalid gender value: " + request.getGender());
+            }
+        }
+        client.setEmail(request.getEmail());
+        client.setPhoneNumber(request.getPhoneNumber());
+        client.setAlternativePhoneNumber(request.getAlternativePhoneNumber());
+        client.setAddress(request.getAddress());
+        client.setStateOfOrigin(request.getStateOfOrigin());
+
+        // -------------------------------
+        // 1. Upload signature if provided
+        // -------------------------------
+        if (signature != null && !signature.isEmpty()) {
+            updateSignature(client.getId(), signature);
+        }
+
+        Client updatedClient = clientRepository.save(client);
+
+        Account account = updatedClient.getAccounts() != null && !updatedClient.getAccounts().isEmpty()
+                ? updatedClient.getAccounts().get(0) : null;
+
+        // -------------------------------
+        // 2. Build ClientResponse
+        // -------------------------------
+        return ClientResponse.builder()
+                .id(updatedClient.getId())
+                .firstName(updatedClient.getFirstName())
+                .lastName(updatedClient.getLastName())
+                .otherName(updatedClient.getOtherName())
+                .gender(updatedClient.getGender() != null ? updatedClient.getGender().name() : null)
+                .email(updatedClient.getEmail())
+                .phoneNumber(updatedClient.getPhoneNumber())
+                .accountNumber(account != null ? account.getAccountNumber() : null)
+                .accountBalance(account != null ? account.getBalance() : null)
+                .status(updatedClient.getStatus().name())
+                .kycStatus(updatedClient.getKycStatus().name())
+                .signatureUrl(updatedClient.getSignatureUrl())
+                .signatureUploadedAt(updatedClient.getSignatureUploadedAt())
+                .build();
+    }
 }

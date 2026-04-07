@@ -13,9 +13,7 @@ import lombok.Data;
 public class TransferFraudProperties {
 
     /** Threshold for a single large transfer */
-    @SuppressWarnings("unused")
-	private BigDecimal largeAmountThreshold;
+    private BigDecimal largeAmountThreshold;
     /** Maximum number of transfers allowed per day */
-    @SuppressWarnings("unused")
-	private int maxTransfersPerDay;
+    private int maxTransfersPerDay;
 }

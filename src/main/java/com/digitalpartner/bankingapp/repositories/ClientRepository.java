@@ -3,15 +3,20 @@ package com.digitalpartner.bankingapp.repositories;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
 
 import com.digitalpartner.bankingapp.entities.Client;
 
 
+@Repository
 public interface ClientRepository extends JpaRepository<Client, Long> {
-	   Optional<Client> findByEmail(String email);
-	   boolean existsByEmail(String email);
-	   boolean existsByAccountNumber(String accountNumber);
-//	   Client findByAccountNumber(String accountNumber);
-	   Optional<Client> findByAccountNumber(String accountNumber);
-   
+    // Find by email
+    Optional<Client> findByEmail(String email);
+
+    // Find by phone number
+    Optional<Client> findByPhoneNumber(String phoneNumber);
+
+    // Check existence by email or phone
+    boolean existsByEmail(String email);
+    boolean existsByPhoneNumber(String phoneNumber);
 }
