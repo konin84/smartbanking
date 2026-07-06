@@ -49,10 +49,9 @@ public class AuthenticationController {
     @Operation(summary = "Register new user", description = "Register user with specified role")
     @ApiResponse(responseCode = "201", description = "User registered successfully")
     public ResponseEntity<AuthenticationResponse> register(
-            @RequestBody UserCreationDto userDto,
-            @RequestParam BankUserRole role
+            @RequestBody UserCreationDto userDto
     ) {
-        AuthenticationResponse response = authenticationService.registerUser(userDto, role);
+        AuthenticationResponse response = authenticationService.registerUser(userDto);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

@@ -50,12 +50,14 @@ public class BankUser implements UserDetails {
     String name;
 
     @NotBlank
+    @Column(unique = true)
     String telephone;
 
     @Enumerated(EnumType.STRING)
     EGender gender;
 
     @Email
+    @Column(unique = true)
     String email;
 
     @NotBlank
@@ -64,7 +66,7 @@ public class BankUser implements UserDetails {
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    BankUserRole role; // ✅ SINGLE SOURCE OF TRUTH
+    BankUserRole role; 
 
     @CreationTimestamp
     LocalDate joinedDate;

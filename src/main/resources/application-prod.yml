@@ -37,7 +37,7 @@ project:
 server:
    port: 2025
 
-photo:
+file:
  directory:/root/hospital/uploads/
 
 base:

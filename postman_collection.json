@@ -1,0 +1,421 @@
+{
+  "info": {
+    "name": "SmartBanking API (bankapp)",
+    "description": "Spring Boot banking service consumed by chequefraudalert's account_verification.py / client_signature.py. Generated from the controllers under src/main/java/com/digitalpartner/bankingapp.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{access_token}}", "type": "string" }
+    ]
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:2027" },
+    { "key": "access_token", "value": "" },
+    { "key": "client_id", "value": "1" },
+    { "key": "account_id", "value": "1" },
+    { "key": "account_number", "value": "1000000001" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"New Officer\",\n  \"email\": \"newofficer@yopmail.com\",\n  \"password\": \"admin12345\",\n  \"role\": \"BANK_OFFICER\",\n  \"telephone\": \"0100000099\",\n  \"gender\": \"MALE\"\n}"
+            },
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "register"]
+            },
+            "description": "role: ADMIN | BANK_OFFICER | CASHIER | CLIENT_EXTERN | EMPLOYEE_CLIENT. gender: MALE | FEMALE."
+          }
+        },
+        {
+          "name": "Login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "  const data = pm.response.json();",
+                  "  if (data.token) pm.collectionVariables.set('access_token', data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"adminbank@yopmail.com\",\n  \"password\": \"admin12345\"\n}"
+            },
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "login"]
+            },
+            "description": "The test script auto-stores the returned JWT as the access_token collection variable."
+          }
+        },
+        {
+          "name": "Current User",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/auth/me",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "auth", "me"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Clients",
+      "item": [
+        {
+          "name": "Create Client",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "firstName", "value": "John", "type": "text" },
+                { "key": "lastName", "value": "Doe", "type": "text" },
+                { "key": "otherName", "value": "", "type": "text" },
+                { "key": "gender", "value": "MALE", "type": "text" },
+                { "key": "email", "value": "john.doe@example.com", "type": "text" },
+                { "key": "phoneNumber", "value": "0102030405", "type": "text" },
+                { "key": "alternativePhoneNumber", "value": "", "type": "text" },
+                { "key": "address", "value": "Abidjan", "type": "text" },
+                { "key": "stateOfOrigin", "value": "", "type": "text" },
+                { "key": "signature", "type": "file", "src": [], "description": "Optional signature image" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients"]
+            },
+            "description": "Creates the client + a linked SAVINGS account with a generated account number, uploading the signature if provided."
+          }
+        },
+        {
+          "name": "List Clients",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients"]
+            }
+          }
+        },
+        {
+          "name": "Get Client By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{client_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{client_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Update Client",
+          "request": {
+            "method": "PUT",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "firstName", "value": "John", "type": "text" },
+                { "key": "lastName", "value": "Doe", "type": "text" },
+                { "key": "otherName", "value": "", "type": "text" },
+                { "key": "gender", "value": "MALE", "type": "text" },
+                { "key": "email", "value": "john.doe@example.com", "type": "text" },
+                { "key": "phoneNumber", "value": "0102030405", "type": "text" },
+                { "key": "alternativePhoneNumber", "value": "", "type": "text" },
+                { "key": "address", "value": "Abidjan", "type": "text" },
+                { "key": "stateOfOrigin", "value": "", "type": "text" },
+                { "key": "signature", "type": "file", "src": [], "description": "Optional — replaces the existing signature" }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{client_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{client_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Client",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{client_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{client_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Upload Signature",
+          "request": {
+            "method": "POST",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "file", "type": "file", "src": [] }
+              ]
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{client_id}}/signature",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{client_id}}", "signature"]
+            }
+          }
+        },
+        {
+          "name": "Get Client Signature (by account number)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{account_number}}/signature",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{account_number}}", "signature"]
+            }
+          }
+        },
+        {
+          "name": "Get Signature (by client id)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{client_id}}/get-signature",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{client_id}}", "get-signature"]
+            }
+          }
+        },
+        {
+          "name": "Delete Signature",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/{{client_id}}/signature",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "{{client_id}}", "signature"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Accounts",
+      "item": [
+        {
+          "name": "Create Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"clientId\": {{client_id}},\n  \"currency\": \"XOF\",\n  \"accountType\": \"SAVINGS\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/accounts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "accounts"]
+            },
+            "description": "accountType: SAVINGS | CURRENT | FIXED_DEPOSIT."
+          }
+        },
+        {
+          "name": "List Accounts",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/accounts",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "accounts"]
+            }
+          }
+        },
+        {
+          "name": "Get Account By Id",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/accounts/{{account_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "accounts", "{{account_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Delete Account",
+          "request": {
+            "method": "DELETE",
+            "url": {
+              "raw": "{{base_url}}/api/v1/accounts/{{account_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "accounts", "{{account_id}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Client Signature By Account Number (public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{base_url}}/api/v1/accounts/{{account_number}}/client-signature",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "accounts", "{{account_number}}", "client-signature"]
+            },
+            "description": "Public endpoint (no auth) — this is exactly what chequefraudalert's client_signature.py calls."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Transactions",
+      "item": [
+        {
+          "name": "Credit Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"{{account_number}}\",\n  \"amount\": 50000,\n  \"narration\": \"Test credit\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions/credit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "transactions", "credit"]
+            }
+          }
+        },
+        {
+          "name": "Debit Account",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"{{account_number}}\",\n  \"amount\": 10000,\n  \"narration\": \"Test debit\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions/debit",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "transactions", "debit"]
+            }
+          }
+        },
+        {
+          "name": "Transfer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fromAccount\": \"{{account_number}}\",\n  \"toAccount\": \"1000000002\",\n  \"amount\": 5000,\n  \"narration\": \"Test transfer\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions/transfer",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "transactions", "transfer"]
+            },
+            "description": "Subject to fraud.transfer thresholds (large-amount-threshold, max-transfers-per-day)."
+          }
+        },
+        {
+          "name": "Get Transactions By Account",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions/{{account_number}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "transactions", "{{account_number}}"]
+            }
+          }
+        },
+        {
+          "name": "Get Bank Statement (JSON)",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions/statement/{{account_number}}?startDate=&endDate=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "transactions", "statement", "{{account_number}}"],
+              "query": [
+                { "key": "startDate", "value": "", "description": "YYYY-MM-DD, defaults to 1 month ago" },
+                { "key": "endDate", "value": "", "description": "YYYY-MM-DD, defaults to today" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Generate & Email Statement (PDF)",
+          "request": {
+            "method": "POST",
+            "url": {
+              "raw": "{{base_url}}/api/v1/transactions/statement/send/{{account_number}}?startDate=&endDate=",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "transactions", "statement", "send", "{{account_number}}"],
+              "query": [
+                { "key": "startDate", "value": "" },
+                { "key": "endDate", "value": "" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Docs",
+      "item": [
+        {
+          "name": "Swagger UI",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{base_url}}/swagger-ui.html",
+              "host": ["{{base_url}}"],
+              "path": ["swagger-ui.html"]
+            }
+          }
+        },
+        {
+          "name": "OpenAPI Docs",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{base_url}}/v3/api-docs",
+              "host": ["{{base_url}}"],
+              "path": ["v3", "api-docs"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

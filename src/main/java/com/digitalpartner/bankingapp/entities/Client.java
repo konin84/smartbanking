@@ -21,7 +21,6 @@ import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.Table;
 import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotNull;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -44,10 +43,8 @@ public class Client {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
 
-    @NotNull
     String firstName;
 
-    @NotNull
     String lastName;
 
     String otherName;
@@ -89,6 +86,11 @@ public class Client {
     
     @Column(name = "signature_url")
     String signatureUrl;
+
+    // Only populated when the signature is stored in Cloudinary (render profile);
+    // null for local-disk-stored signatures (dev/test).
+    @Column(name = "signature_public_id")
+    String signaturePublicId;
 
     @Column(name = "signature_uploaded_at")
     LocalDateTime signatureUploadedAt;

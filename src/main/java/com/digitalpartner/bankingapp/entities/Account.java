@@ -49,14 +49,18 @@ public class Account {
     @Column(unique = true)
     String iban;
 
-    BigDecimal balance;
-
     String currency;
-
+    
+    String bankCode;
+    
     String branchCode;
-
+    
+    String ribKey;
     @Enumerated(EnumType.STRING)
     EAccountType accountType;
+    
+    BigDecimal balance;
+
 
     @Enumerated(EnumType.STRING)
     EStatus status;

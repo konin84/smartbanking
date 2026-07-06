@@ -1,5 +1,7 @@
 package com.digitalpartner.bankingapp.dto;
 
+import com.digitalpartner.bankingapp.entities.EGender;
+
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -14,7 +16,7 @@ public class ClientRequest {
     private String firstName;
     private String lastName;
     private String otherName;
-    private String gender; // "M" or "F"
+    EGender gender;
 
     private String email;
     private String phoneNumber;

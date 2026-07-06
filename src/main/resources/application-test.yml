@@ -1,0 +1,64 @@
+
+spring:
+  datasource:
+    username: root
+    password: slase1104@@
+    url: jdbc:mariadb://localhost:3306/smartbanking
+    driver-class-name: org.mariadb.jdbc.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.MariaDBDialect
+    hibernate:
+      ddl-auto: update
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 1000MB
+      max-request-size: 1000MB
+
+  mail:
+    host: smtp.gmail.com
+    port: 587
+    username: "225devtest@gmail.com"
+    password: "g w v t e b v f r g q g e t w o"
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  application:
+    name: smart-banking
+# Configuring openai (Google AI)
+  
+  web:
+    error:
+      whitelabel:
+        enabled: false
+      path: /user/error
+
+
+server:
+   port: 2027
+error:
+   forward-headers-strategy:
+    FRAMEWORK
+
+project:
+  image: images/
+
+base:
+  url: "http://localhost:2026"
+  
+file:
+  upload-dir: '${user.home}/smart-banking-uploads'
+
+
+fraud:
+   transfer:
+     large-amount-threshold: 500000
+     max-transfers-per-day: 5
+logging:
+   level:
+     org.hibernate.SQL: DEBUG
+     org.hibernate.engine.jdbc.env.internal.JdbcEnvironmentInitiator: DEBUG

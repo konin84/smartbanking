@@ -1,5 +1,4 @@
 package com.digitalpartner.bankingapp.auth.services;
-
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -22,7 +21,6 @@ import lombok.RequiredArgsConstructor;
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
-
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -33,12 +31,9 @@ public class AuthenticationService {
         authenticationManager.authenticate(
             new UsernamePasswordAuthenticationToken(req.email(), req.password())
         );
-
         BankUser user = userRepository.findByEmail(req.email())
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
-
         String token = jwtService.generateToken(user);
-
         return new AuthenticationResponse(
                 token,
                 user.getName(),
@@ -48,28 +43,22 @@ public class AuthenticationService {
     }
 
     // 🆕 Register user with role
-    public AuthenticationResponse registerUser(UserCreationDto dto, BankUserRole role) {
+    public AuthenticationResponse registerUser(UserCreationDto dto) {
         if (userRepository.existsByEmail(dto.email())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Email already exists");
         }
-
-        BankUser user = new BankUser() {
-            private static final long serialVersionUID = 1L;
-            @Override
-            public BankUserRole getRole() {
-                return role;
-            }
-        };
-
+        
+        // ✅ FIXED: Direct instantiation instead of anonymous inner class
+        BankUser user = new BankUser();
         user.setName(dto.name());
         user.setEmail(dto.email());
         user.setTelephone(dto.telephone());
         user.setGender(dto.gender());
         user.setPassword(passwordEncoder.encode(dto.password()));
-
+        user.setRole(dto.role());  // Set role as a normal field
+        
         BankUser savedUser = userRepository.save(user);
         String token = jwtService.generateToken(savedUser);
-
         return new AuthenticationResponse(
                 token,
                 savedUser.getName(),

@@ -1,18 +1,15 @@
+
 spring:
   datasource:
-    username: postgres
+    username: root
     password: admin1234
-    url: jdbc:postgresql://localhost:5432/smartbanking
-    driver-class-name: org.postgresql.Driver
-
+    url: jdbc:mariadb://localhost:3306/smartbanking
+    driver-class-name: org.mariadb.jdbc.Driver
   jpa:
-#    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    database-platform: org.hibernate.dialect.MariaDBDialect
     hibernate:
       ddl-auto: update
-#    show-sql: true
-    properties:
-      hibernate:
-        format_sql: true
+
   servlet:
     multipart:
       enabled: true
@@ -54,7 +51,7 @@ base:
   url: "http://localhost:2026"
   
 file:
-   upload-dir: '${user.home}/smart-banking-uploads'
+  upload-dir: '${user.home}/smart-banking-uploads'
 
 
 fraud:

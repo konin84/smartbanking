@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: bankapp-web
+    runtime: docker
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_HOST
+        value: ep-green-rain-ahrs75z2-pooler.c-3.us-east-1.aws.neon.tech
+      - key: DB_NAME
+        value: smartbankingcbs_db
+      - key: DB_USER
+        value: neondb_owner
+      - key: DB_PASSWORD
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false

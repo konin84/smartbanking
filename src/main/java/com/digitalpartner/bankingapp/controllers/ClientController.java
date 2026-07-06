@@ -1,6 +1,7 @@
 package com.digitalpartner.bankingapp.controllers;
 
 import java.util.List;
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
@@ -33,6 +34,7 @@ import lombok.RequiredArgsConstructor;
 public class ClientController {
 
     private final ClientService clientService;
+    
 
     // -------------------------------
     // CREATE CLIENT WITH SIGNATURE
@@ -103,16 +105,27 @@ public class ClientController {
     ) {
         return ResponseEntity.ok(clientService.uploadSignature(clientId, file));
     }
+    
+    @GetMapping("/{accountNumber}/signature")
+    public ResponseEntity<?> getClientSignature(@PathVariable String accountNumber) {
+
+        String signatureUrl = clientService.getClientSignature(accountNumber);
+
+        return ResponseEntity.ok(Map.of(
+                "signatureUrl", signatureUrl
+        ));
+    }
 
     // -------------------------------
     // GET SIGNATURE
     // -------------------------------
-    @GetMapping("/{clientId}/signature")
+    @GetMapping("/{clientId}/get-signature")
     @Operation(summary = "Get client signature")
     public ResponseEntity<String> getSignature(@PathVariable Long clientId) {
         return ResponseEntity.ok(clientService.getSignature(clientId));
     }
-
+    
+ 
     // -------------------------------
     // DELETE SIGNATURE
     // -------------------------------
@@ -121,4 +134,5 @@ public class ClientController {
     public ResponseEntity<BankResponse> deleteSignature(@PathVariable Long clientId) {
         return ResponseEntity.ok(clientService.deleteSignature(clientId));
     }
+    
 }

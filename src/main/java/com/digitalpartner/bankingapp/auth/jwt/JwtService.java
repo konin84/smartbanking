@@ -8,6 +8,7 @@ import java.util.stream.Collectors;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -20,10 +21,13 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
-    private static final String SECRET = "YV92ZXJ5X3NlY3VyZV9hbmRfbG9uZ19zZWNyZXRfc3RyaW5nX2Zvcl9oczI1Ng==";
+    // Default only applies when jwt.secret isn't configured (local dev/test).
+    // Deployed profiles (render, prod) must set jwt.secret explicitly.
+    @Value("${jwt.secret:YV92ZXJ5X3NlY3VyZV9hbmRfbG9uZ19zZWNyZXRfc3RyaW5nX2Zvcl9oczI1Ng==}")
+    private String secret;
 
     private SecretKey getSigningKey() {
-        byte[] keyBytes = Decoders.BASE64.decode(SECRET);
+        byte[] keyBytes = Decoders.BASE64.decode(secret);
         return Keys.hmacShaKeyFor(keyBytes);
     }
     

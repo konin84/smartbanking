@@ -4,6 +4,13 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 
+# JVM crash dumps
+hs_err_pid*.log
+replay_pid*.log
+
+# Local file uploads (dev-only local disk signature storage)
+/uploads/
+
 ### STS ###
 .apt_generated
 .classpath

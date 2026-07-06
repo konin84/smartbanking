@@ -1,0 +1,59 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT:5432}/${DB_NAME}?sslmode=require&channelBinding=require
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    database-platform: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: update
+
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 1000MB
+      max-request-size: 1000MB
+
+  mail:
+    host: smtp.resend.com
+    port: 587
+    username: resend
+    password: ${RESEND_API_KEY}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+  application:
+    name: smart-banking
+
+  web:
+    error:
+      whitelabel:
+        enabled: false
+      path: /user/error
+
+server:
+  port: ${PORT:2027}
+error:
+  forward-headers-strategy: FRAMEWORK
+
+project:
+  image: images/
+
+base:
+  # RENDER_EXTERNAL_URL is auto-injected by Render for every web service.
+  url: ${RENDER_EXTERNAL_URL:http://localhost:2027}
+
+cloudinary:
+  url: ${CLOUDINARY_URL}
+
+fraud:
+  transfer:
+    large-amount-threshold: ${FRAUD_LARGE_AMOUNT_THRESHOLD:500000}
+    max-transfers-per-day: ${FRAUD_MAX_TRANSFERS_PER_DAY:5}
+
+jwt:
+  secret: ${JWT_SECRET}

@@ -26,8 +26,12 @@ public interface ClientService {
     BankResponse uploadSignature(Long clientId, MultipartFile file);
 
     String getSignature(Long clientId);
+    
+    String getClientSignature(String accountNumber);
 
     BankResponse updateSignature(Long clientId, MultipartFile file);
 
     BankResponse deleteSignature(Long clientId);
+    
+    
 }
