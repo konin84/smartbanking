@@ -191,14 +191,16 @@
           }
         },
         {
-          "name": "Get Client Signature (by account number)",
+          "name": "Get Client Signature (by account number, public)",
           "request": {
             "method": "GET",
+            "auth": { "type": "noauth" },
             "url": {
               "raw": "{{base_url}}/api/v1/clients/{{account_number}}/signature",
               "host": ["{{base_url}}"],
               "path": ["api", "v1", "clients", "{{account_number}}", "signature"]
-            }
+            },
+            "description": "Public (no auth) — used by chequefraudalert's client_signature.py. POST (upload) and DELETE on this same path still require auth."
           }
         },
         {
@@ -265,6 +267,19 @@
               "host": ["{{base_url}}"],
               "path": ["api", "v1", "accounts", "{{account_id}}"]
             }
+          }
+        },
+        {
+          "name": "Get Account By Number (public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{base_url}}/api/v1/accounts/by-number/{{account_number}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "accounts", "by-number", "{{account_number}}"]
+            },
+            "description": "Public (no auth) — used by chequefraudalert's account_verification.py (verify_account_exists). Looks up by account number rather than internal id."
           }
         },
         {
