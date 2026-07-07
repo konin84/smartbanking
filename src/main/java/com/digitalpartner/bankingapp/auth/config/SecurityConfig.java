@@ -2,6 +2,7 @@ package com.digitalpartner.bankingapp.auth.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationProvider;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -38,6 +39,9 @@ public class SecurityConfig {
                     "/swagger-ui/**",
                     "/v3/api-docs/**"
                 ).permitAll()
+                // Read-only signature lookup for the Django integration — POST
+                // (upload) and DELETE on this same path stay authenticated.
+                .requestMatchers(HttpMethod.GET, "/api/v1/clients/*/signature").permitAll()
                 // All other endpoints require authentication
                 .anyRequest().authenticated()
             )

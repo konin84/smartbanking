@@ -348,7 +348,7 @@ public class ClientServiceImpl implements ClientService {
 
 	@Override
 	public String getClientSignature(String accountNumber) {
-		  Client client = clientRepository.findByAccounts(accountNumber)
+		  Client client = clientRepository.findByAccountsAccountNumber(accountNumber)
 	                .orElseThrow(() -> new RuntimeException("Client not found"));
 
 	        return client.getSignatureUrl();

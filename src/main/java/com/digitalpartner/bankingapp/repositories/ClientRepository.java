@@ -16,7 +16,7 @@ public interface ClientRepository extends JpaRepository<Client, Long> {
     // Find by phone number
     Optional<Client> findByPhoneNumber(String phoneNumber);
     
-    Optional<Client> findByAccounts(String accountNumber);
+    Optional<Client> findByAccountsAccountNumber(String accountNumber);
 
     // Check existence by email or phone
     boolean existsByEmail(String email);
