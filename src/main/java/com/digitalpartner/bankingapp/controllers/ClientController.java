@@ -71,6 +71,16 @@ public class ClientController {
     }
 
     // -------------------------------
+    // GET CLIENT BY ACCOUNT NUMBER (public — used by chequefraudalert)
+    // -------------------------------
+    @GetMapping("/by-account-number/{accountNumber}")
+    @Operation(summary = "Get client by account number", description = "Public lookup used by the fraud-detection integration")
+    public ResponseEntity<ClientResponse> getClientByAccountNumber(@PathVariable String accountNumber) {
+        ClientResponse client = clientService.getClientByAccountNumber(accountNumber);
+        return ResponseEntity.ok(client);
+    }
+
+    // -------------------------------
     // UPDATE CLIENT
     // -------------------------------
     @PutMapping("/{id}")

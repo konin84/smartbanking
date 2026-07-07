@@ -97,6 +97,36 @@ public class ClientServiceImpl implements ClientService {
                 .build();
     }
 
+    @Override
+    public ClientResponse getClientByAccountNumber(String accountNumber) {
+        Client client = clientRepository.findByAccountsAccountNumber(accountNumber)
+                .orElseThrow(() -> new RuntimeException("Client not found for account: " + accountNumber));
+
+        Account account = client.getAccounts() != null && !client.getAccounts().isEmpty()
+                ? client.getAccounts().get(0) : null;
+
+        return ClientResponse.builder()
+                .id(client.getId())
+                .firstName(client.getFirstName())
+                .lastName(client.getLastName())
+                .otherName(client.getOtherName())
+                .gender(client.getGender() != null ? client.getGender().name() : null)
+                .email(client.getEmail())
+                .phoneNumber(client.getPhoneNumber())
+                .accountNumber(account != null ? account.getAccountNumber() : null)
+                .accountBalance(account != null ? account.getBalance() : null)
+                .bankCode(account != null ? account.getBankCode() : null)
+                .branchCode(account != null ? account.getBranchCode() : null)
+                .ribKey(account != null ? account.getRibKey() : null)
+                .iban(account != null ? account.getIban() : null)
+                .currency(account != null ? account.getCurrency() : null)
+                .status(client.getStatus().name())
+                .kycStatus(client.getKycStatus().name())
+                .signatureUrl(client.getSignatureUrl())
+                .signatureUploadedAt(client.getSignatureUploadedAt())
+                .build();
+    }
+
 
     @Override
     public void deleteClient(Long id) {

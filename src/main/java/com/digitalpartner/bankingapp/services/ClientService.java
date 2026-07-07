@@ -17,6 +17,8 @@ public interface ClientService {
 
     ClientResponse getClientById(Long id);
 
+    ClientResponse getClientByAccountNumber(String accountNumber);
+
     // Update client with optional signature
     ClientResponse updateClient(Long id, ClientRequest clientRequest, MultipartFile signature);
 

@@ -137,6 +137,19 @@
           }
         },
         {
+          "name": "Get Client By Account Number (public)",
+          "request": {
+            "method": "GET",
+            "auth": { "type": "noauth" },
+            "url": {
+              "raw": "{{base_url}}/api/v1/clients/by-account-number/{{account_number}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "clients", "by-account-number", "{{account_number}}"]
+            },
+            "description": "Public (no auth) — full client details (name, email, phone, address, KYC status, account info) looked up by account number."
+          }
+        },
+        {
           "name": "Update Client",
           "request": {
             "method": "PUT",

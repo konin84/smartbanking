@@ -36,6 +36,7 @@ public class SecurityConfig {
                     "/signatures/**",
                     "/api/v1/accounts/*/client-signature",
                     "/api/v1/accounts/by-number/*",
+                    "/api/v1/clients/by-account-number/*",
                     "/swagger-ui.html",
                     "/swagger-ui/**",
                     "/v3/api-docs/**"
