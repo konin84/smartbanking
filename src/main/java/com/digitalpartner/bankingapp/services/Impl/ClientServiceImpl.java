@@ -25,6 +25,8 @@ import com.digitalpartner.bankingapp.repositories.ClientRepository;
 import com.digitalpartner.bankingapp.services.ClientService;
 import com.digitalpartner.bankingapp.storage.SignatureStorageResult;
 import com.digitalpartner.bankingapp.storage.SignatureStorageService;
+import com.digitalpartner.bankingapp.utils.BankAccountDetails;
+import com.digitalpartner.bankingapp.utils.BankAccountGenerator;
 
 import lombok.RequiredArgsConstructor;
 @Service
@@ -35,6 +37,7 @@ public class ClientServiceImpl implements ClientService {
     private final ClientRepository clientRepository;
     private final AccountRepository accountRepository;
     private final SignatureStorageService signatureStorageService;
+    private final BankAccountGenerator bankAccountGenerator;
     @Autowired AuthenticationService authenticationService;
 
     @Override
@@ -53,10 +56,15 @@ public class ClientServiceImpl implements ClientService {
                     .phoneNumber(client.getPhoneNumber())
                     .accountNumber(account != null ? account.getAccountNumber() : null)
                     .accountBalance(account != null ? account.getBalance() : null)
+                    .bankCode(account != null ? account.getBankCode() : null)
+                    .branchCode(account != null ? account.getBranchCode() : null)
+                    .ribKey(account != null ? account.getRibKey() : null)
+                    .iban(account != null ? account.getIban() : null)
+                    .currency(account != null ? account.getCurrency() : null)
                     .status(client.getStatus().name())
                     .kycStatus(client.getKycStatus().name())
-                    .signatureUrl(client.getSignatureUrl())              
-                    .signatureUploadedAt(client.getSignatureUploadedAt()) 
+                    .signatureUrl(client.getSignatureUrl())
+                    .signatureUploadedAt(client.getSignatureUploadedAt())
                     .build();
         }).collect(Collectors.toList());
     }
@@ -79,6 +87,11 @@ public class ClientServiceImpl implements ClientService {
                 .phoneNumber(client.getPhoneNumber())
                 .accountNumber(account != null ? account.getAccountNumber() : null)
                 .accountBalance(account != null ? account.getBalance() : null)
+                .bankCode(account != null ? account.getBankCode() : null)
+                .branchCode(account != null ? account.getBranchCode() : null)
+                .ribKey(account != null ? account.getRibKey() : null)
+                .iban(account != null ? account.getIban() : null)
+                .currency(account != null ? account.getCurrency() : null)
                 .status(client.getStatus().name())
                 .kycStatus(client.getKycStatus().name())
                 .build();
@@ -91,16 +104,6 @@ public class ClientServiceImpl implements ClientService {
                 .orElseThrow(() -> new RuntimeException("Client not found"));
         clientRepository.delete(client);
     }
-
-    // -------------------------------
-    // Utility: Generate a random account number
-    // -------------------------------
-    private String generateAccountNumber() {
-        // Example: 10-digit number
-        return String.valueOf(1000000000L + (long)(Math.random() * 899999999L));
-    }
-
-
 
     @Override
     public String getSignature(Long clientId) {
@@ -173,12 +176,21 @@ public class ClientServiceImpl implements ClientService {
         // -------------------------------
         // 3. Create Account for Client
         // -------------------------------
+        Long sequence = accountRepository.count() + 1;
+        BankAccountDetails details = bankAccountGenerator.generateRib(sequence);
+
         Account account = new Account();
         account.setClient(savedClient);
-        account.setAccountNumber(generateAccountNumber());
+        account.setAccountNumber(details.getAccountNumber());
+        account.setBankCode(details.getBankCode());
+        account.setBranchCode(details.getBranchCode());
+        account.setRibKey(details.getRibKey());
+        account.setIban(details.getIban());
+        account.setCurrency("XOF");
         account.setBalance(BigDecimal.ZERO);
         account.setAccountType(EAccountType.SAVINGS);
         account.setStatus(EStatus.ACTIVE);
+        account.setCreatedBy(currentUser);
         Account savedAccount = accountRepository.save(account);
 
         // -------------------------------
@@ -194,6 +206,11 @@ public class ClientServiceImpl implements ClientService {
                 .phoneNumber(savedClient.getPhoneNumber())
                 .accountNumber(savedAccount.getAccountNumber())
                 .accountBalance(savedAccount.getBalance())
+                .bankCode(savedAccount.getBankCode())
+                .branchCode(savedAccount.getBranchCode())
+                .ribKey(savedAccount.getRibKey())
+                .iban(savedAccount.getIban())
+                .currency(savedAccount.getCurrency())
                 .status(savedClient.getStatus().name())
                 .kycStatus(savedClient.getKycStatus().name())
                 .signatureUrl(savedClient.getSignatureUrl())
@@ -242,6 +259,11 @@ public class ClientServiceImpl implements ClientService {
                 .phoneNumber(updatedClient.getPhoneNumber())
                 .accountNumber(account != null ? account.getAccountNumber() : null)
                 .accountBalance(account != null ? account.getBalance() : null)
+                .bankCode(account != null ? account.getBankCode() : null)
+                .branchCode(account != null ? account.getBranchCode() : null)
+                .ribKey(account != null ? account.getRibKey() : null)
+                .iban(account != null ? account.getIban() : null)
+                .currency(account != null ? account.getCurrency() : null)
                 .status(updatedClient.getStatus().name())
                 .kycStatus(updatedClient.getKycStatus().name())
                 .signatureUrl(updatedClient.getSignatureUrl())

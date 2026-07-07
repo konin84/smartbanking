@@ -23,10 +23,15 @@ public class ClientResponse {
     private String email;
     private String phoneNumber;
 
-    private String accountNumber;   
+    private String accountNumber;
     private BigDecimal accountBalance;
+    private String bankCode;
+    private String branchCode;
+    private String ribKey;
+    private String iban;
+    private String currency;
 
-    private String status;          
+    private String status;
     private String kycStatus;
 
     // Signature

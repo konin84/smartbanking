@@ -11,7 +11,7 @@
     ]
   },
   "variable": [
-    { "key": "base_url", "value": "http://localhost:2027" },
+    { "key": "base_url", "value": "https://smartbanking-ki2a.onrender.com" },
     { "key": "access_token", "value": "" },
     { "key": "client_id", "value": "1" },
     { "key": "account_id", "value": "1" },
