@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -14,6 +15,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.digitalpartner.bankingapp.dto.AccountRequest;
 import com.digitalpartner.bankingapp.dto.AccountResponse;
+import com.digitalpartner.bankingapp.dto.AccountUpdateRequest;
 import com.digitalpartner.bankingapp.dto.ClientSignatureResponse;
 import com.digitalpartner.bankingapp.services.AccountService;
 
@@ -47,6 +49,14 @@ public class AccountController {
             @PathVariable Long id) {
 
         return ResponseEntity.ok(accountService.getAccountById(id));
+    }
+
+    @PatchMapping("/{id}")
+    public ResponseEntity<AccountResponse> updateAccount(
+            @PathVariable Long id,
+            @RequestBody AccountUpdateRequest request) {
+
+        return ResponseEntity.ok(accountService.updateAccount(id, request));
     }
 
     @DeleteMapping("/{id}")

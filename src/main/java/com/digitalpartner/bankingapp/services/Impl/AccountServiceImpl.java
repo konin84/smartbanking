@@ -11,6 +11,7 @@ import com.digitalpartner.bankingapp.auth.entity.BankUser;
 import com.digitalpartner.bankingapp.auth.services.AuthenticationService;
 import com.digitalpartner.bankingapp.dto.AccountRequest;
 import com.digitalpartner.bankingapp.dto.AccountResponse;
+import com.digitalpartner.bankingapp.dto.AccountUpdateRequest;
 import com.digitalpartner.bankingapp.dto.ClientSignatureResponse;
 import com.digitalpartner.bankingapp.entities.Account;
 import com.digitalpartner.bankingapp.entities.Client;
@@ -82,6 +83,25 @@ public class AccountServiceImpl implements AccountService {
                 .orElseThrow(() -> new RuntimeException("Account not found"));
 
         return mapToResponse(account);
+    }
+
+    @Override
+    public AccountResponse updateAccount(Long id, AccountUpdateRequest request) {
+
+        Account account = accountRepository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Account not found"));
+
+        if (request.getAccountNumber() != null) account.setAccountNumber(request.getAccountNumber());
+        if (request.getAccountType() != null) account.setAccountType(request.getAccountType());
+        if (request.getBankCode() != null) account.setBankCode(request.getBankCode());
+        if (request.getBranchCode() != null) account.setBranchCode(request.getBranchCode());
+        if (request.getCurrency() != null) account.setCurrency(request.getCurrency());
+        if (request.getIban() != null) account.setIban(request.getIban());
+        if (request.getRibKey() != null) account.setRibKey(request.getRibKey());
+
+        Account savedAccount = accountRepository.save(account);
+
+        return mapToResponse(savedAccount);
     }
 
     @Override

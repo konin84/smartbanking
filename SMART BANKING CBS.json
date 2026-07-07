@@ -268,6 +268,23 @@
           }
         },
         {
+          "name": "Update Account (testing)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"accountNumber\": \"000000000002\",\n  \"accountType\": \"SAVINGS\",\n  \"bankCode\": \"CI260\",\n  \"branchCode\": \"01005\",\n  \"currency\": \"XOF\",\n  \"iban\": \"CI68CI2600100500000000000281\",\n  \"ribKey\": \"81\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/api/v1/accounts/{{account_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["api", "v1", "accounts", "{{account_id}}"]
+            },
+            "description": "Partial update — only send the fields you want to change. Returns 409 with a message if accountNumber/iban/ribKey collides with another existing account."
+          }
+        },
+        {
           "name": "Delete Account",
           "request": {
             "method": "DELETE",
