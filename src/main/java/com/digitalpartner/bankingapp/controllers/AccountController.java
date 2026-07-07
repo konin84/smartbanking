@@ -51,6 +51,16 @@ public class AccountController {
         return ResponseEntity.ok(accountService.getAccountById(id));
     }
 
+    // Looked up by account number rather than internal id — used by the
+    // chequefraudalert Django app (services/account_verification.py) to
+    // check whether an account exists before processing a cheque.
+    @GetMapping("/by-number/{accountNumber}")
+    public ResponseEntity<AccountResponse> getAccountByNumber(
+            @PathVariable String accountNumber) {
+
+        return ResponseEntity.ok(accountService.getAccountByNumber(accountNumber));
+    }
+
     @PatchMapping("/{id}")
     public ResponseEntity<AccountResponse> updateAccount(
             @PathVariable Long id,

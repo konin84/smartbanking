@@ -86,6 +86,15 @@ public class AccountServiceImpl implements AccountService {
     }
 
     @Override
+    public AccountResponse getAccountByNumber(String accountNumber) {
+
+        Account account = accountRepository.findByAccountNumber(accountNumber)
+                .orElseThrow(() -> new RuntimeException("Account not found: " + accountNumber));
+
+        return mapToResponse(account);
+    }
+
+    @Override
     public AccountResponse updateAccount(Long id, AccountUpdateRequest request) {
 
         Account account = accountRepository.findById(id)
