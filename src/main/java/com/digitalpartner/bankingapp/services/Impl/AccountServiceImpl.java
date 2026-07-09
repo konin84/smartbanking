@@ -124,6 +124,8 @@ public class AccountServiceImpl implements AccountService {
 
     private AccountResponse mapToResponse(Account account) {
 
+        Client client = account.getClient();
+
         return AccountResponse.builder()
                 .id(account.getId())
                 .accountNumber(account.getAccountNumber())
@@ -135,7 +137,15 @@ public class AccountServiceImpl implements AccountService {
                 .currency(account.getCurrency())
                 .accountType(account.getAccountType().name())
                 .status(account.getStatus().name())
+                .fullName(client != null ? buildFullName(client) : null)
+                .signatureUrl(client != null ? client.getSignatureUrl() : null)
                 .build();
+    }
+
+    private String buildFullName(Client client) {
+        return Stream.of(client.getFirstName(), client.getOtherName(), client.getLastName())
+                .filter(s -> s != null && !s.isBlank())
+                .collect(Collectors.joining(" "));
     }
 
     @Override
@@ -144,28 +154,16 @@ public class AccountServiceImpl implements AccountService {
         Account account = accountRepository.findByAccountNumber(accountNumber)
                 .orElseThrow(() -> new RuntimeException("Account not found: " + accountNumber));
 
-        System.out.println("Account found: " + account.getAccountNumber());
-        System.out.println("Client: " + account.getClient());          // is this null?
-        System.out.println("Signature URL: " + (account.getClient() != null 
-                ? account.getClient().getSignatureUrl() : "CLIENT IS NULL"));
-
         Client client = account.getClient();
 
         if (client == null) {
             throw new RuntimeException("No client linked to account: " + accountNumber);
         }
 
-        String fullName = Stream.of(client.getFirstName(), client.getOtherName(), client.getLastName())
-                .filter(s -> s != null && !s.isBlank())
-                .collect(Collectors.joining(" "));
-
-        System.out.println("Full name: " + fullName);
-        System.out.println("Signature URL: " + client.getSignatureUrl());
-
         return ClientSignatureResponse.builder()
                 .accountNumber(accountNumber)
-                .fullName(fullName)
+                .fullName(buildFullName(client))
                 .signatureUrl(client.getSignatureUrl())
                 .build();
-    }	
+    }
 }

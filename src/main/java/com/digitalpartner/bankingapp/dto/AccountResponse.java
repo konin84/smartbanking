@@ -29,4 +29,8 @@ public class AccountResponse {
 
     private String status;
 
+    private String fullName;
+
+    private String signatureUrl;
+
 }
