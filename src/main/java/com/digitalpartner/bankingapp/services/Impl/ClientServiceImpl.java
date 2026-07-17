@@ -1,6 +1,5 @@
 package com.digitalpartner.bankingapp.services.Impl;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -17,16 +16,12 @@ import com.digitalpartner.bankingapp.dto.ClientRequest;
 import com.digitalpartner.bankingapp.dto.ClientResponse;
 import com.digitalpartner.bankingapp.entities.Account;
 import com.digitalpartner.bankingapp.entities.Client;
-import com.digitalpartner.bankingapp.entities.EAccountType;
 import com.digitalpartner.bankingapp.entities.EKycStatus;
 import com.digitalpartner.bankingapp.entities.EStatus;
-import com.digitalpartner.bankingapp.repositories.AccountRepository;
 import com.digitalpartner.bankingapp.repositories.ClientRepository;
 import com.digitalpartner.bankingapp.services.ClientService;
 import com.digitalpartner.bankingapp.storage.SignatureStorageResult;
 import com.digitalpartner.bankingapp.storage.SignatureStorageService;
-import com.digitalpartner.bankingapp.utils.BankAccountDetails;
-import com.digitalpartner.bankingapp.utils.BankAccountGenerator;
 
 import lombok.RequiredArgsConstructor;
 @Service
@@ -35,9 +30,7 @@ import lombok.RequiredArgsConstructor;
 public class ClientServiceImpl implements ClientService {
 
     private final ClientRepository clientRepository;
-    private final AccountRepository accountRepository;
     private final SignatureStorageService signatureStorageService;
-    private final BankAccountGenerator bankAccountGenerator;
     @Autowired AuthenticationService authenticationService;
 
     @Override
@@ -203,28 +196,13 @@ public class ClientServiceImpl implements ClientService {
             uploadSignature(savedClient.getId(), signature);
         }
 
-        // -------------------------------
-        // 3. Create Account for Client
-        // -------------------------------
-        Long sequence = accountRepository.count() + 1;
-        BankAccountDetails details = bankAccountGenerator.generateRib(sequence);
-
-        Account account = new Account();
-        account.setClient(savedClient);
-        account.setAccountNumber(details.getAccountNumber());
-        account.setBankCode(details.getBankCode());
-        account.setBranchCode(details.getBranchCode());
-        account.setRibKey(details.getRibKey());
-        account.setIban(details.getIban());
-        account.setCurrency("XOF");
-        account.setBalance(BigDecimal.ZERO);
-        account.setAccountType(EAccountType.SAVINGS);
-        account.setStatus(EStatus.ACTIVE);
-        account.setCreatedBy(currentUser);
-        Account savedAccount = accountRepository.save(account);
+        // Account creation is a separate, explicit step — POST /api/v1/accounts.
+        // Client creation no longer provisions an account itself; doing both used
+        // to produce two Account rows whenever both endpoints were called for the
+        // same client (see AccountServiceImpl.createAccount).
 
         // -------------------------------
-        // 4. Build ClientResponse
+        // 3. Build ClientResponse
         // -------------------------------
         return ClientResponse.builder()
                 .id(savedClient.getId())
@@ -234,13 +212,6 @@ public class ClientServiceImpl implements ClientService {
                 .gender(savedClient.getGender() != null ? savedClient.getGender().name() : null)
                 .email(savedClient.getEmail())
                 .phoneNumber(savedClient.getPhoneNumber())
-                .accountNumber(savedAccount.getAccountNumber())
-                .accountBalance(savedAccount.getBalance())
-                .bankCode(savedAccount.getBankCode())
-                .branchCode(savedAccount.getBranchCode())
-                .ribKey(savedAccount.getRibKey())
-                .iban(savedAccount.getIban())
-                .currency(savedAccount.getCurrency())
                 .status(savedClient.getStatus().name())
                 .kycStatus(savedClient.getKycStatus().name())
                 .signatureUrl(savedClient.getSignatureUrl())
