@@ -1,4 +1,8 @@
-spring: 
+spring:
   profiles:
     active: dev
-    
+  config:
+    # Local runs: credentials come from an untracked .env file (KEY=value),
+    # not from the committed profiles. Ignored when there's no .env, as in Docker.
+    import: optional:file:.env[.properties]
+

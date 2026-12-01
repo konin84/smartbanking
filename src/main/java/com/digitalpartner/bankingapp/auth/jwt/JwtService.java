@@ -21,9 +21,10 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
-    // Default only applies when jwt.secret isn't configured (local dev/test).
-    // Deployed profiles (render, prod) must set jwt.secret explicitly.
-    @Value("${jwt.secret:YV92ZXJ5X3NlY3VyZV9hbmRfbG9uZ19zZWNyZXRfc3RyaW5nX2Zvcl9oczI1Ng==}")
+    // No default: one used to sit here, and since this repo is public anyone
+    // could sign tokens with it. Without jwt.secret (env JWT_SECRET), the
+    // application refuses to start instead.
+    @Value("${jwt.secret}")
     private String secret;
 
     private SecretKey getSigningKey() {

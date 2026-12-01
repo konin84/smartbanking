@@ -1,8 +1,8 @@
 spring:
   datasource:
-    username: postgres
-    password: postgres
-    url: jdbc:postgresql://localhost:5432/cabinetdentaireivoire
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    url: ${DB_URL}
   jpa:
     hibernate:
       ddl-auto: update
@@ -22,8 +22,8 @@ spring:
   mail:
     host: smtp.gmail.com
     port: 587
-    username: "dentaireivoirecabinet@gmail.com"
-    password: "x s x d a u d e l m l x m t w o"
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
     properties:
       mail:
         smtp:
@@ -43,12 +43,6 @@ file:
 base:
   url: "http://95.217.183.200:2025"
   
-cdi:
-  app:
-    jwtSecret= ======================BezKoder=Spring===========================
-    jwtExpirationMs=86400000
-
-
 fraud:
    transfer:
      large-amount-threshold: 500000

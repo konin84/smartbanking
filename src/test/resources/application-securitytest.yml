@@ -1,0 +1,32 @@
+# Test-only profile: in-memory database and throwaway secrets, so the tests
+# run anywhere without a local database or real credentials.
+spring:
+  datasource:
+    url: jdbc:h2:mem:bankapp;MODE=PostgreSQL;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+  mail:
+    host: localhost
+    username: test@example.com
+    password:
+
+jwt:
+  # base64 of a 64-byte test-only value
+  secret: dGVzdC1vbmx5LWp3dC1zZWNyZXQtdGVzdC1vbmx5LWp3dC1zZWNyZXQtdGVzdC1vbmx5LWp3dC1zZWNyZXQ=
+
+internal:
+  api-key: test-internal-key
+
+seed:
+  default-password: test-seed-password
+
+file:
+  upload-dir: target/test-uploads
+
+fraud:
+  transfer:
+    large-amount-threshold: 500000
+    max-transfers-per-day: 5
