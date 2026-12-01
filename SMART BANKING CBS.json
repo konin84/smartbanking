@@ -11,7 +11,7 @@
     ]
   },
   "variable": [
-    { "key": "base_url", "value": "https://smartbanking-ki2a.onrender.com" },
+    { "key": "base_url", "value": "http://localhost:2027", "description": "The VPS bank service, through an SSH tunnel (port 2027 is closed to the internet): ssh -L 2027:127.0.0.1:8027 akonin@13.140.154.238 — keep that window open while using the collection." },
     { "key": "access_token", "value": "" },
     { "key": "client_id", "value": "1" },
     { "key": "account_id", "value": "1" },
