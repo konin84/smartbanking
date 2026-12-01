@@ -7,8 +7,8 @@
 # PostgreSQL is the VPS's native install: the container reaches it at
 # host.docker.internal (see chequefraudalert's setup-host-postgres.sh).
 #
-# Public only through the host Nginx, over HTTPS: https://13.140.154.238:2027
-# (nginx/bankapp-tls.conf), which forwards to 127.0.0.1:8027 below.
+# Public only through the host Nginx, over HTTPS: https://bank.13-140-154-238.sslip.io
+# (nginx/bankapp-*.conf), which forwards to 127.0.0.1:8027 below.
 # chequefraudalert reaches this service directly as http://bankapp:2027 over the
 # shared bank-internal network (create it once, see README.md).
 #
@@ -32,7 +32,7 @@ services:
       DB_PASSWORD: ${BANK_DB_PASSWORD}
       PORT: "2027"
       # Trust Nginx's X-Forwarded-* headers, so links bankapp builds (Swagger's
-      # "Try it out" server URL) use https://13.140.154.238:2027. The same
+      # "Try it out" server URL) use the https address. The same
       # setting in application-render.yml sits under "error:" and is ignored.
       SERVER_FORWARD_HEADERS_STRATEGY: framework
       JWT_SECRET: ${BANK_JWT_SECRET:?set BANK_JWT_SECRET in .env}
@@ -47,7 +47,7 @@ services:
         # The name chequefraudalert's SPRING_BOOT_BASE_URL uses.
         aliases: [bankapp]
     ports:
-      # Loopback only: the host Nginx (HTTPS on :2027) and SSH tunnels use it
+      # Loopback only: the host Nginx (HTTPS) and SSH tunnels use it
       - "127.0.0.1:8027:2027"
 
 networks:

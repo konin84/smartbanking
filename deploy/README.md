@@ -6,10 +6,10 @@ separate from chequefraudalert, which calls it.
 ```
 chequefraudalert's django ──► http://bankapp:2027 ──► bankapp (Docker) ──► host PostgreSQL :5432
                          (shared bank-internal network)
-Internet ──► https://13.140.154.238:2027 (host Nginx) ──► 127.0.0.1:8027 ──► bankapp
+Internet ──► https://bank.13-140-154-238.sslip.io (host Nginx :443) ──► 127.0.0.1:8027 ──► bankapp
 ```
 
-- **Public over HTTPS only**, through the host Nginx (`nginx/bankapp-tls.conf`, step 6).
+- **Public over HTTPS only**, through the host Nginx (`nginx/bankapp-*.conf`, step 6).
   Registration needs an admin token, and the account and signature lookups only answer
   chequefraudalert's key or a staff token. Nginx limits login attempts per address.
 - **Database:** `smartbankingcbs_db` on the VPS's native PostgreSQL, owned by `akonin`.
@@ -81,38 +81,57 @@ crontab -e
 
 Restore: `pg_restore -h 127.0.0.1 -U akonin -d smartbankingcbs_db --clean --no-owner /opt/devhome/smartbanking/backups/<file>.dump`.
 
-## 6. HTTPS on port 2027
+## 6. HTTPS at https://bank.13-140-154-238.sslip.io
 
-Needs the certificate for the VPS's IP address: run chequefraudalert's `deploy/setup-tls.sh`
-first (its README, step 10). It also renews the certificate and reloads Nginx, which covers
-this site too.
+Until a real domain exists (planned for January), the bank uses a free sslip.io name: anything
+ending in `13-140-154-238.sslip.io` resolves to this VPS, with no registration. It gets a normal
+90-day Let's Encrypt certificate from the Certbot already on the VPS, whose timer also renews it.
+Port 443 is shared with the other sites by name; port 2027 stays closed.
 
-**Before opening the port**, make sure no account has a password that ever appeared in this
-public repository (the old seeded `admin12345`, for example).
+**Before this step**, make sure no account has a password that ever appeared in this public
+repository (the old seeded `admin12345`, for example): the login becomes reachable from anywhere.
 
 ```bash
 cd /opt/devhome/smartbanking/app/deploy
+# 1. Port 80 for the name, so Let's Encrypt can check it
+sudo mkdir -p /var/www/certbot
+sudo cp nginx/bankapp-http.conf /etc/nginx/sites-available/bankapp-http
+sudo ln -sf /etc/nginx/sites-available/bankapp-http /etc/nginx/sites-enabled/bankapp-http
+sudo nginx -t && sudo systemctl reload nginx
+# 2. The certificate (asks for an email for expiry notices)
+read -rp "Email for Let's Encrypt expiry notices: " LE_EMAIL
+sudo certbot certonly --non-interactive --agree-tos -m "$LE_EMAIL" --webroot --webroot-path /var/www/certbot \
+  -d bank.13-140-154-238.sslip.io --keep-until-expiring --deploy-hook "systemctl reload nginx"
+# 3. HTTPS
 sudo cp nginx/bankapp-tls.conf /etc/nginx/sites-available/bankapp-tls
 sudo ln -sf /etc/nginx/sites-available/bankapp-tls /etc/nginx/sites-enabled/bankapp-tls
 sudo nginx -t && sudo systemctl reload nginx
-sudo ufw allow 2027/tcp
+sudo ufw allow 443/tcp
 docker compose up -d
 ```
 
 `docker compose up -d` applies `SERVER_FORWARD_HEADERS_STRATEGY`, so Swagger's "Try it out"
 calls the https address. Then, from any computer:
 
-- https://13.140.154.238:2027/swagger-ui/index.html
-- Postman: `base_url` = `https://13.140.154.238:2027`
+- https://bank.13-140-154-238.sslip.io/swagger-ui/index.html
+- Postman: `base_url` = `https://bank.13-140-154-238.sslip.io`
 
-`http://13.140.154.238:2027/...` redirects to the https address.
+`http://bank.13-140-154-238.sslip.io/...` redirects to https.
 
-To close the port again: `sudo rm /etc/nginx/sites-enabled/bankapp-tls`,
-`sudo nginx -t && sudo systemctl reload nginx`, `sudo ufw delete allow 2027/tcp`.
+**If Certbot refuses with "too many certificates already issued for sslip.io":** sslip.io isn't
+on the Public Suffix List, so all its users share Let's Encrypt's weekly limit for it. Use a free
+DuckDNS name instead (each one has its own limit), replacing the name in both `nginx/bankapp-*.conf`
+files and the command above.
 
-## Reaching it without the public port
+**Moving to the real domain:** replace the name in both `nginx/bankapp-*.conf` files, rerun this
+step with it, and update the clients' `base_url`.
 
-An SSH tunnel still works, and is the way in while port 2027 is closed:
+To take the bank off the internet again: `sudo rm /etc/nginx/sites-enabled/bankapp-tls
+/etc/nginx/sites-enabled/bankapp-http`, then `sudo nginx -t && sudo systemctl reload nginx`.
+
+## Reaching it through an SSH tunnel
+
+Works whether or not the public name is set up:
 
 ```bash
 ssh -i ~/.ssh/devhome_vps -L 2027:127.0.0.1:8027 akonin@13.140.154.238

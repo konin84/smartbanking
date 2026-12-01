@@ -11,7 +11,7 @@
     ]
   },
   "variable": [
-    { "key": "base_url", "value": "https://13.140.154.238:2027", "description": "The VPS bank service over HTTPS. While port 2027 is closed, use http://localhost:2027 through an SSH tunnel instead: ssh -i ~/.ssh/devhome_vps -L 2027:127.0.0.1:8027 akonin@13.140.154.238" },
+    { "key": "base_url", "value": "https://bank.13-140-154-238.sslip.io", "description": "The VPS bank service over HTTPS (temporary sslip.io name until the real domain). Without it, use http://localhost:2027 through an SSH tunnel: ssh -i ~/.ssh/devhome_vps -L 2027:127.0.0.1:8027 akonin@13.140.154.238" },
     { "key": "access_token", "value": "" },
     { "key": "client_id", "value": "1" },
     { "key": "account_id", "value": "1" },
