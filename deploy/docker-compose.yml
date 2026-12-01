@@ -7,9 +7,10 @@
 # PostgreSQL is the VPS's native install: the container reaches it at
 # host.docker.internal (see chequefraudalert's setup-host-postgres.sh).
 #
-# Nothing is public. chequefraudalert reaches this service as http://bankapp:2027
-# over the shared bank-internal network (create it once, see README.md), and
-# 127.0.0.1:8027 is only for an SSH tunnel to Swagger or Postman.
+# Public only through the host Nginx, over HTTPS: https://13.140.154.238:2027
+# (nginx/bankapp-tls.conf), which forwards to 127.0.0.1:8027 below.
+# chequefraudalert reaches this service directly as http://bankapp:2027 over the
+# shared bank-internal network (create it once, see README.md).
 #
 # All secrets come from deploy/.env (copy .env.example).
 name: smartbanking
@@ -30,6 +31,10 @@ services:
       DB_USER: ${BANK_DB_USER}
       DB_PASSWORD: ${BANK_DB_PASSWORD}
       PORT: "2027"
+      # Trust Nginx's X-Forwarded-* headers, so links bankapp builds (Swagger's
+      # "Try it out" server URL) use https://13.140.154.238:2027. The same
+      # setting in application-render.yml sits under "error:" and is ignored.
+      SERVER_FORWARD_HEADERS_STRATEGY: framework
       JWT_SECRET: ${BANK_JWT_SECRET:?set BANK_JWT_SECRET in .env}
       # Key chequefraudalert presents on the account and signature lookups:
       # the same value as BANKAPP_API_KEY in chequefraudalert's .env.
@@ -42,7 +47,7 @@ services:
         # The name chequefraudalert's SPRING_BOOT_BASE_URL uses.
         aliases: [bankapp]
     ports:
-      # Loopback only — for an SSH tunnel (README.md)
+      # Loopback only: the host Nginx (HTTPS on :2027) and SSH tunnels use it
       - "127.0.0.1:8027:2027"
 
 networks:

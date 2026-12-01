@@ -6,11 +6,12 @@ separate from chequefraudalert, which calls it.
 ```
 chequefraudalert's django ──► http://bankapp:2027 ──► bankapp (Docker) ──► host PostgreSQL :5432
                          (shared bank-internal network)
-Your PC ──SSH tunnel──► 127.0.0.1:8027 ──► bankapp            (Swagger, Postman)
+Internet ──► https://13.140.154.238:2027 (host Nginx) ──► 127.0.0.1:8027 ──► bankapp
 ```
 
-- **Nothing is public.** smartbanking has no frontend, and its account and signature lookups
-  only answer chequefraudalert's key or a staff token. Port 2027 stays closed on the VPS.
+- **Public over HTTPS only**, through the host Nginx (`nginx/bankapp-tls.conf`, step 6).
+  Registration needs an admin token, and the account and signature lookups only answer
+  chequefraudalert's key or a staff token. Nginx limits login attempts per address.
 - **Database:** `smartbankingcbs_db` on the VPS's native PostgreSQL, owned by `akonin`.
 
 Layout:
@@ -80,14 +81,44 @@ crontab -e
 
 Restore: `pg_restore -h 127.0.0.1 -U akonin -d smartbankingcbs_db --clean --no-owner /opt/devhome/smartbanking/backups/<file>.dump`.
 
-## Reaching it from your PC
+## 6. HTTPS on port 2027
+
+Needs the certificate for the VPS's IP address: run chequefraudalert's `deploy/setup-tls.sh`
+first (its README, step 10). It also renews the certificate and reloads Nginx, which covers
+this site too.
+
+**Before opening the port**, make sure no account has a password that ever appeared in this
+public repository (the old seeded `admin12345`, for example).
 
 ```bash
-ssh -L 8027:127.0.0.1:8027 akonin@13.140.154.238
+cd /opt/devhome/smartbanking/app/deploy
+sudo cp nginx/bankapp-tls.conf /etc/nginx/sites-available/bankapp-tls
+sudo ln -sf /etc/nginx/sites-available/bankapp-tls /etc/nginx/sites-enabled/bankapp-tls
+sudo nginx -t && sudo systemctl reload nginx
+sudo ufw allow 2027/tcp
+docker compose up -d
 ```
 
-Then http://localhost:8027/swagger-ui/index.html. The Postman collection in this repo uses
-`http://localhost:2027`: for it, tunnel with `-L 2027:127.0.0.1:8027` instead.
+`docker compose up -d` applies `SERVER_FORWARD_HEADERS_STRATEGY`, so Swagger's "Try it out"
+calls the https address. Then, from any computer:
+
+- https://13.140.154.238:2027/swagger-ui/index.html
+- Postman: `base_url` = `https://13.140.154.238:2027`
+
+`http://13.140.154.238:2027/...` redirects to the https address.
+
+To close the port again: `sudo rm /etc/nginx/sites-enabled/bankapp-tls`,
+`sudo nginx -t && sudo systemctl reload nginx`, `sudo ufw delete allow 2027/tcp`.
+
+## Reaching it without the public port
+
+An SSH tunnel still works, and is the way in while port 2027 is closed:
+
+```bash
+ssh -i ~/.ssh/devhome_vps -L 2027:127.0.0.1:8027 akonin@13.140.154.238
+```
+
+Then `http://localhost:2027` — Swagger at http://localhost:2027/swagger-ui/index.html.
 
 ## Updating
 
