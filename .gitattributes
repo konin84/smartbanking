@@ -1,2 +1,5 @@
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# Run on Linux (VPS): keep LF even with core.autocrlf=true
+deploy/** text eol=lf
