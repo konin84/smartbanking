@@ -15,7 +15,10 @@
     { "key": "access_token", "value": "" },
     { "key": "client_id", "value": "1" },
     { "key": "account_id", "value": "1" },
-    { "key": "account_number", "value": "1000000001" }
+    { "key": "account_number", "value": "1000000001" },
+    { "key": "internal_api_key", "value": "" },
+    { "key": "login_password", "value": "" },
+    { "key": "new_user_password", "value": "" }
   ],
   "item": [
     {
@@ -28,15 +31,14 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"name\": \"New Officer\",\n  \"email\": \"newofficer@yopmail.com\",\n  \"password\": \"admin12345\",\n  \"role\": \"BANK_OFFICER\",\n  \"telephone\": \"0100000099\",\n  \"gender\": \"MALE\"\n}"
+              "raw": "{\n  \"name\": \"New Officer\",\n  \"email\": \"newofficer@yopmail.com\",\n  \"password\": \"{{new_user_password}}\",\n  \"role\": \"BANK_OFFICER\",\n  \"telephone\": \"0100000099\",\n  \"gender\": \"MALE\"\n}"
             },
-            "auth": { "type": "noauth" },
             "url": {
               "raw": "{{base_url}}/api/v1/auth/register",
               "host": ["{{base_url}}"],
               "path": ["api", "v1", "auth", "register"]
             },
-            "description": "role: ADMIN | BANK_OFFICER | CASHIER | CLIENT_EXTERN | EMPLOYEE_CLIENT. gender: MALE | FEMALE."
+            "description": "Requires an ADMIN bearer token (log in as an admin first). role: ADMIN | BANK_OFFICER | CASHIER | CLIENT_EXTERN | EMPLOYEE_CLIENT. gender: MALE | FEMALE."
           }
         },
         {
@@ -60,7 +62,7 @@
             "header": [{ "key": "Content-Type", "value": "application/json" }],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"email\": \"adminbank@yopmail.com\",\n  \"password\": \"admin12345\"\n}"
+              "raw": "{\n  \"email\": \"adminbank@yopmail.com\",\n  \"password\": \"{{login_password}}\"\n}"
             },
             "auth": { "type": "noauth" },
             "url": {
@@ -137,16 +139,16 @@
           }
         },
         {
-          "name": "Get Client By Account Number (public)",
+          "name": "Get Client By Account Number",
           "request": {
             "method": "GET",
-            "auth": { "type": "noauth" },
+            "auth": { "type": "apikey", "apikey": [{ "key": "key", "value": "X-Internal-Api-Key" }, { "key": "value", "value": "{{internal_api_key}}" }, { "key": "in", "value": "header" }] },
             "url": {
               "raw": "{{base_url}}/api/v1/clients/by-account-number/{{account_number}}",
               "host": ["{{base_url}}"],
               "path": ["api", "v1", "clients", "by-account-number", "{{account_number}}"]
             },
-            "description": "Public (no auth) — full client details (name, email, phone, address, KYC status, account info) looked up by account number."
+            "description": "Needs X-Internal-Api-Key ({{internal_api_key}}, the key chequefraudalert sends) or an ADMIN/BANK_OFFICER bearer token — no longer public. Full client details (name, email, phone, address, KYC status, account info) looked up by account number."
           }
         },
         {
@@ -204,16 +206,16 @@
           }
         },
         {
-          "name": "Get Client Signature (by account number, public)",
+          "name": "Get Client Signature (by account number)",
           "request": {
             "method": "GET",
-            "auth": { "type": "noauth" },
+            "auth": { "type": "apikey", "apikey": [{ "key": "key", "value": "X-Internal-Api-Key" }, { "key": "value", "value": "{{internal_api_key}}" }, { "key": "in", "value": "header" }] },
             "url": {
               "raw": "{{base_url}}/api/v1/clients/{{account_number}}/signature",
               "host": ["{{base_url}}"],
               "path": ["api", "v1", "clients", "{{account_number}}", "signature"]
             },
-            "description": "Public (no auth) — used by chequefraudalert's client_signature.py. POST (upload) and DELETE on this same path still require auth."
+            "description": "Needs X-Internal-Api-Key ({{internal_api_key}}, the key chequefraudalert sends) or an ADMIN/BANK_OFFICER bearer token — no longer public. Used by chequefraudalert's client_signature.py. POST (upload) and DELETE on this same path still require auth."
           }
         },
         {
@@ -283,16 +285,16 @@
           }
         },
         {
-          "name": "Get Account By Number (public)",
+          "name": "Get Account By Number",
           "request": {
             "method": "GET",
-            "auth": { "type": "noauth" },
+            "auth": { "type": "apikey", "apikey": [{ "key": "key", "value": "X-Internal-Api-Key" }, { "key": "value", "value": "{{internal_api_key}}" }, { "key": "in", "value": "header" }] },
             "url": {
               "raw": "{{base_url}}/api/v1/accounts/by-number/{{account_number}}",
               "host": ["{{base_url}}"],
               "path": ["api", "v1", "accounts", "by-number", "{{account_number}}"]
             },
-            "description": "Public (no auth) — used by chequefraudalert's account_verification.py (verify_account_exists). Looks up by account number rather than internal id."
+            "description": "Needs X-Internal-Api-Key ({{internal_api_key}}, the key chequefraudalert sends) or an ADMIN/BANK_OFFICER bearer token — no longer public. Used by chequefraudalert's account_verification.py (verify_account_exists). Looks up by account number rather than internal id."
           }
         },
         {
@@ -324,16 +326,16 @@
           }
         },
         {
-          "name": "Get Client Signature By Account Number (public)",
+          "name": "Get Client Signature By Account Number",
           "request": {
             "method": "GET",
-            "auth": { "type": "noauth" },
+            "auth": { "type": "apikey", "apikey": [{ "key": "key", "value": "X-Internal-Api-Key" }, { "key": "value", "value": "{{internal_api_key}}" }, { "key": "in", "value": "header" }] },
             "url": {
               "raw": "{{base_url}}/api/v1/accounts/{{account_number}}/client-signature",
               "host": ["{{base_url}}"],
               "path": ["api", "v1", "accounts", "{{account_number}}", "client-signature"]
             },
-            "description": "Public endpoint (no auth) — this is exactly what chequefraudalert's client_signature.py calls."
+            "description": "Needs X-Internal-Api-Key ({{internal_api_key}}, the key chequefraudalert sends) or an ADMIN/BANK_OFFICER bearer token — no longer public. This is exactly what chequefraudalert's client_signature.py calls."
           }
         }
       ]
