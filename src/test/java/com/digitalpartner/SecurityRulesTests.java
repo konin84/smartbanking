@@ -4,6 +4,10 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.request;
+
+import java.util.EnumSet;
+import java.util.Set;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -11,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
 import com.digitalpartner.bankingapp.BankappApplication;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.MediaType;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.ActiveProfiles;
@@ -19,6 +24,7 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import com.digitalpartner.bankingapp.atm.AtmApiKeyFilter;
 import com.digitalpartner.bankingapp.auth.config.InternalApiKeyFilter;
 import com.digitalpartner.bankingapp.auth.entity.BankUser;
 import com.digitalpartner.bankingapp.auth.entity.BankUserRole;
@@ -159,6 +165,98 @@ class SecurityRulesTests {
     @Test
     void signatureUploadIsNotOpenedByTheKey() throws Exception {
         assertDenied(post("/api/v1/clients/1/signature").header(InternalApiKeyFilter.HEADER, API_KEY));
+    }
+
+    // --- moving money ----------------------------------------------------------
+
+    private static final String[] MONEY_OPERATIONS = {"credit", "debit", "transfer"};
+
+    private MockHttpServletRequestBuilder moveMoney(String operation, String amount, BankUserRole role) {
+        return post("/api/v1/transactions/" + operation)
+            .header("Authorization", "Bearer " + tokenFor(role))
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"accountNumber": "none-1", "fromAccount": "none-1", "toAccount": "none-2", "amount": %s}
+                """.formatted(amount));
+    }
+
+    @Test
+    void onlyBankStaffCanMoveMoney() throws Exception {
+        for (String operation : MONEY_OPERATIONS) {
+            assertDenied(moveMoney(operation, "1000", BankUserRole.CLIENT_EXTERN));
+            assertDenied(moveMoney(operation, "1000", BankUserRole.EMPLOYEE_CLIENT));
+            // 404: let through, but the account doesn't exist
+            assertThat(status(moveMoney(operation, "1000", BankUserRole.ADMIN))).isEqualTo(404);
+            assertThat(status(moveMoney(operation, "1000", BankUserRole.BANK_OFFICER))).isEqualTo(404);
+            assertThat(status(moveMoney(operation, "1000", BankUserRole.CASHIER))).isEqualTo(404);
+        }
+    }
+
+    @Test
+    void amountsMustBePositive() throws Exception {
+        for (String operation : MONEY_OPERATIONS) {
+            for (String amount : new String[] {"-5000", "0", "null"}) {
+                assertThat(status(moveMoney(operation, amount, BankUserRole.ADMIN)))
+                    .as(operation + " " + amount).isEqualTo(400);
+            }
+        }
+    }
+
+    // --- accounts, clients and statements ---------------------------------------
+
+    private static final Set<BankUserRole> READERS =
+        EnumSet.of(BankUserRole.ADMIN, BankUserRole.BANK_OFFICER, BankUserRole.CASHIER);
+    private static final Set<BankUserRole> MANAGERS = EnumSet.of(BankUserRole.ADMIN, BankUserRole.BANK_OFFICER);
+    private static final Set<BankUserRole> ADMINS = EnumSet.of(BankUserRole.ADMIN);
+
+    /** Checks every role, so that a role missing from "allowed" is proven to be refused. */
+    private void assertOnly(Set<BankUserRole> allowed, HttpMethod method, String... paths) throws Exception {
+        for (String path : paths) {
+            assertThat(status(request(method, path))).as("%s %s anonymous", method, path).isIn(401, 403);
+            assertThat(status(request(method, path).header(AtmApiKeyFilter.HEADER, "test-atm-key")))
+                .as("%s %s ATM key", method, path).isIn(401, 403);
+            for (BankUserRole role : BankUserRole.values()) {
+                int status = status(request(method, path)
+                    .header("Authorization", "Bearer " + tokenFor(role))
+                    .contentType(MediaType.APPLICATION_JSON).content("{}"));
+                if (allowed.contains(role)) {
+                    assertThat(status).as("%s %s %s", method, path, role).isNotIn(401, 403);
+                } else {
+                    assertThat(status).as("%s %s %s", method, path, role).isIn(401, 403);
+                }
+            }
+        }
+    }
+
+    @Test
+    void bankStaffReadAccountsClientsAndStatements() throws Exception {
+        assertOnly(READERS, HttpMethod.GET,
+            "/api/v1/accounts", "/api/v1/accounts/999999", "/api/v1/accounts/by-number/none",
+            "/api/v1/clients", "/api/v1/clients/999999", "/api/v1/clients/by-account-number/none",
+            "/api/v1/transactions/none", "/api/v1/transactions/statement/none");
+        assertOnly(READERS, HttpMethod.POST, "/api/v1/transactions/statement/send/none");
+    }
+
+    @Test
+    void adminsAndOfficersManageAccountsClientsAndSignatures() throws Exception {
+        assertOnly(MANAGERS, HttpMethod.POST,
+            "/api/v1/accounts", "/api/v1/clients", "/api/v1/clients/999999/signature");
+        assertOnly(MANAGERS, HttpMethod.PATCH, "/api/v1/accounts/999999");
+        assertOnly(MANAGERS, HttpMethod.PUT, "/api/v1/clients/999999");
+        assertOnly(MANAGERS, HttpMethod.DELETE, "/api/v1/clients/999999/signature");
+        assertOnly(MANAGERS, HttpMethod.GET,
+            "/api/v1/clients/none/signature", "/api/v1/clients/999999/get-signature",
+            "/api/v1/accounts/none/client-signature");
+    }
+
+    @Test
+    void onlyAdminsDeleteAccountsAndClients() throws Exception {
+        assertOnly(ADMINS, HttpMethod.DELETE, "/api/v1/accounts/999999", "/api/v1/clients/999999");
+    }
+
+    @Test
+    void everyoneKeepsTheirOwnProfile() throws Exception {
+        assertOnly(EnumSet.allOf(BankUserRole.class), HttpMethod.GET, "/api/v1/auth/me");
     }
 
     // --- the key reaches nothing else ----------------------------------------

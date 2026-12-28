@@ -19,6 +19,11 @@ public class GlobalExceptionHandler {
         ));
     }
 
+    @ExceptionHandler(InvalidAmountException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidAmount(InvalidAmountException ex) {
+        return ResponseEntity.badRequest().body(Map.of("error", ex.getMessage()));
+    }
+
     // Most services throw a plain RuntimeException("X not found") — map those
     // to 404 specifically so they don't fall into the generic 500 below.
     @ExceptionHandler(RuntimeException.class)

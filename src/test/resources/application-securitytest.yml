@@ -20,6 +20,9 @@ jwt:
 internal:
   api-key: test-internal-key
 
+atm:
+  api-key: test-atm-key
+
 seed:
   default-password: test-seed-password
 

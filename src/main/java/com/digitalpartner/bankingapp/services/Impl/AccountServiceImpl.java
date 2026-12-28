@@ -97,7 +97,8 @@ public class AccountServiceImpl implements AccountService {
     @Override
     public AccountResponse updateAccount(Long id, AccountUpdateRequest request) {
 
-        Account account = accountRepository.findById(id)
+        // Locked because saving writes every column, the balance included
+        Account account = accountRepository.findForUpdateById(id)
                 .orElseThrow(() -> new RuntimeException("Account not found"));
 
         if (request.getAccountNumber() != null) account.setAccountNumber(request.getAccountNumber());

@@ -1,5 +1,6 @@
 package com.digitalpartner.bankingapp.services.Impl;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -15,6 +16,7 @@ import com.digitalpartner.bankingapp.entities.Account;
 import com.digitalpartner.bankingapp.entities.EStatus;
 import com.digitalpartner.bankingapp.entities.ETransactionType;
 import com.digitalpartner.bankingapp.entities.Transactions;
+import com.digitalpartner.bankingapp.exceptions.InvalidAmountException;
 import com.digitalpartner.bankingapp.repositories.AccountRepository;
 import com.digitalpartner.bankingapp.repositories.TransactionsRepository;
 import com.digitalpartner.bankingapp.services.TransactionsService;
@@ -35,8 +37,8 @@ public class TransactionsServiceImpl implements TransactionsService {
     @Override
     
     public BankResponse creditAccount(CreditDebitRequest request) {
-        Account account = accountRepository.findByAccountNumber(request.getAccountNumber())
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+        requirePositive(request.getAmount());
+        Account account = lockAccount(request.getAccountNumber(), "Account not found");
 
         account.setBalance(account.getBalance().add(request.getAmount()));
         accountRepository.save(account);
@@ -68,8 +70,8 @@ public class TransactionsServiceImpl implements TransactionsService {
 
     @Override
     public BankResponse debitAccount(CreditDebitRequest request) {
-        Account account = accountRepository.findByAccountNumber(request.getAccountNumber())
-                .orElseThrow(() -> new RuntimeException("Account not found"));
+        requirePositive(request.getAmount());
+        Account account = lockAccount(request.getAccountNumber(), "Account not found");
 
         if (account.getBalance().compareTo(request.getAmount()) < 0) {
             throw new RuntimeException("Insufficient balance");
@@ -103,16 +105,21 @@ public class TransactionsServiceImpl implements TransactionsService {
 
     @Override
     public BankResponse transfer(TransferRequest request) {
+        requirePositive(request.getAmount());
         if (request.getFromAccount().equals(request.getToAccount())) {
             throw new RuntimeException("Cannot transfer to the same account");
         }
 
-        // Find source and destination accounts
-        Account from = accountRepository.findByAccountNumber(request.getFromAccount())
-                .orElseThrow(() -> new RuntimeException("Source account not found"));
-
-        Account to = accountRepository.findByAccountNumber(request.getToAccount())
-                .orElseThrow(() -> new RuntimeException("Destination account not found"));
+        // Always lock the lower account number first, so that two opposite transfers cannot deadlock
+        Account from;
+        Account to;
+        if (request.getFromAccount().compareTo(request.getToAccount()) < 0) {
+            from = lockAccount(request.getFromAccount(), "Source account not found");
+            to = lockAccount(request.getToAccount(), "Destination account not found");
+        } else {
+            to = lockAccount(request.getToAccount(), "Destination account not found");
+            from = lockAccount(request.getFromAccount(), "Source account not found");
+        }
 
         // Check sufficient balance
         if (from.getBalance().compareTo(request.getAmount()) < 0) {
@@ -210,6 +217,19 @@ public class TransactionsServiceImpl implements TransactionsService {
 	                       && !tx.getTransactionDate().toLocalDate().isAfter(endDate))
 	            .toList();
 	}
+
+    private static void requirePositive(BigDecimal amount) {
+        if (amount == null || amount.signum() <= 0) {
+            throw new InvalidAmountException();
+        }
+    }
+
+    // Locks the row until the transaction ends, so that simultaneous operations
+    // (ATM withdrawals included) cannot overwrite each other's balance.
+    private Account lockAccount(String accountNumber, String notFoundMessage) {
+        return accountRepository.findForUpdateByAccountNumber(accountNumber)
+                .orElseThrow(() -> new RuntimeException(notFoundMessage));
+    }
 
     // ---------------------------
     // Utility: generate transaction reference

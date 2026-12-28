@@ -39,6 +39,8 @@ services:
       # Key chequefraudalert presents on the account and signature lookups:
       # the same value as BANKAPP_API_KEY in chequefraudalert's .env.
       INTERNAL_API_KEY: ${BANKAPP_API_KEY:?set BANKAPP_API_KEY in .env}
+      # Key atm-demo presents on /api/v1/atm/**. Empty = those endpoints stay closed.
+      ATM_API_KEY: ${ATM_API_KEY:-}
       RESEND_API_KEY: ${RESEND_API_KEY}
       CLOUDINARY_URL: ${CLOUDINARY_URL}
       JAVA_TOOL_OPTIONS: ${BANKAPP_JAVA_OPTS:--Xms256m -Xmx768m}
