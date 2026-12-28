@@ -31,21 +31,9 @@ spring:
           starttls:
             enable: true
 
-project:
-  image: images/
-
 server:
    port: 2025
 
 file:
- directory:/root/hospital/uploads/
-
-base:
-  url: "http://95.217.183.200:2025"
-  
-fraud:
-   transfer:
-     large-amount-threshold: 500000
-     max-transfers-per-day: 5
-
+  upload-dir: '${user.home}/smart-banking-uploads'
 

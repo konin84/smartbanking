@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 
 import com.digitalpartner.bankingapp.dto.AccountInfo;
 import com.digitalpartner.bankingapp.dto.BankResponse;
-import com.digitalpartner.bankingapp.dto.BankStatementItem;
 import com.digitalpartner.bankingapp.dto.CreditDebitRequest;
 import com.digitalpartner.bankingapp.dto.TransferRequest;
 import com.digitalpartner.bankingapp.entities.Account;
@@ -212,31 +211,10 @@ public class TransactionsServiceImpl implements TransactionsService {
 	            .toList();
 	}
 
-	@Override
-	public List<BankStatementItem> getBankStatement(String accountNumber) {
-	    Account account = accountRepository.findByAccountNumber(accountNumber)
-	            .orElseThrow(() -> new RuntimeException("Account not found"));
-
-	    List<Transactions> transactions = transactionRepository.findByAccount(account);
-
-	    return transactions.stream().map(tx -> BankStatementItem.builder()
-	            .reference(tx.getReference())
-	            .type(tx.getTransactionType().name())
-	            .amount(tx.getAmount())
-	            .description(tx.getDescription())
-	            .transactionDate(tx.getTransactionDate())
-	            .status(tx.getStatus().name())
-	            .build()
-	    ).toList();
-	}
-	
-	
-	 // ---------------------------
+    // ---------------------------
     // Utility: generate transaction reference
     // ---------------------------
     private String generateReference() {
         return "TXN-" + System.currentTimeMillis();
     }
-	
-
 }

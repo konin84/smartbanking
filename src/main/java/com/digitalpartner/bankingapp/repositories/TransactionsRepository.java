@@ -13,7 +13,4 @@ public interface TransactionsRepository extends JpaRepository<Transactions, Long
 
     // Get all transactions for a specific account
     List<Transactions> findByAccount(Account account);
-
-    // Optional: find by reference number
-    Transactions findByReference(String reference);
-}	
+}

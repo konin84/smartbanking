@@ -37,23 +37,9 @@ spring:
 
 server:
   port: ${PORT:2027}
-error:
-  forward-headers-strategy: FRAMEWORK
-
-project:
-  image: images/
-
-base:
-  # RENDER_EXTERNAL_URL is auto-injected by Render for every web service.
-  url: ${RENDER_EXTERNAL_URL:http://localhost:2027}
 
 cloudinary:
   url: ${CLOUDINARY_URL}
-
-fraud:
-  transfer:
-    large-amount-threshold: ${FRAUD_LARGE_AMOUNT_THRESHOLD:500000}
-    max-transfers-per-day: ${FRAUD_MAX_TRANSFERS_PER_DAY:5}
 
 jwt:
   secret: ${JWT_SECRET}

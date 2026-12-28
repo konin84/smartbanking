@@ -14,6 +14,9 @@ replay_pid*.log
 # Local file uploads (dev-only local disk signature storage)
 /uploads/
 
+# Generated bank statements (runtime output, not source)
+/statements/
+
 ### STS ###
 .apt_generated
 .classpath
